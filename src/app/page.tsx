@@ -24,6 +24,7 @@ const buyPackages = [
     note: "Immunity Tea & Immunity Black Coffee",
     life: "Long Shelf Life",
     plain: "Open the pack and eat or drink. No cooking needed.",
+    hot: "Put the unopened pack in hot water for a few minutes, then open it.",
     set: f.set,
     itemPrice: f.itemPrice,
     price: f.price,
@@ -43,6 +44,7 @@ const buyPackages = [
     note: "Raw Material of Natural Food",
     life: null,
     plain: "Cook it at home: millets, pulses, rice, vegetables and fruits.",
+    hot: null,
     set: f.foods.set,
     itemPrice: f.foods.itemPrice,
     price: f.foods.price,
@@ -174,7 +176,7 @@ export default function Home() {
               <div key={k}>
                 <dt className="display text-[clamp(2.2rem,3vw,2.7rem)] text-forest">
                   {k}{" "}
-                  <span className="block text-[0.62em] leading-tight text-leaf">(Retort Packing{k === "Ready to Cook" ? " • Raw Material of Natural Food" : ""})</span>
+                  <span className="block text-[0.62em] leading-tight text-leaf">(Retort Packed{k === "Ready to Cook" ? " • Raw Material of Natural Food" : ""})</span>
                 </dt>
                 <dd>
                   <ol className="mt-4 space-y-3 text-stone">
@@ -377,10 +379,11 @@ export default function Home() {
                 <h3 className="display text-5xl text-forest">{p.name}</h3>
                 {/* Written the same way as the hero: (what it is • what it holds). */}
                 <p className="mt-1 text-lg font-semibold text-leaf">
-                  ({p.kind.slice(1, -1)} • Retort Packing • {p.note})
+                  ({p.kind.slice(1, -1)} • Retort Packed • {p.note})
                 </p>
                 {p.life ? <p className="mt-1 font-semibold text-forest">{p.life}</p> : null}
                 <p className="mt-3 text-lg text-forest">{p.plain}</p>
+                {p.hot ? <p className="mt-1 text-lg text-forest"><strong>Want it hot?</strong> {p.hot}</p> : null}
                 <p className="mt-1 text-stone">
                   Buy the full kit, or any single item for <strong className="text-forest">₹{p.itemPrice}</strong> (Except Transport and Taxes).
                 </p>

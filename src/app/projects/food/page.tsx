@@ -32,7 +32,7 @@ const foodsRules = {
     "We hold online video meetings for technical guidance, training and advice.",
   ],
   packing: [
-    "We use plastic-free packing wherever it works with retort packing.",
+    "We use plastic-free packing wherever it works with retort packed food.",
     "The outer cover shows only our logo and address, and the details the law requires.",
   ],
   label: [
@@ -204,12 +204,12 @@ export default function FoodPage() {
         </div>
       </section>
 
-      {/* Retort packing */}
+      {/* Retort packed */}
       <section id="retort" className="scroll-mt-28 bg-water">
         <div className="container-x py-20 md:py-24">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <div>
-              <h2 data-reveal className="display text-[clamp(2.4rem,5vw,4rem)] text-forest">Retort packing</h2>
+              <h2 data-reveal className="display text-[clamp(2.4rem,5vw,4rem)] text-forest">Retort packed</h2>
               <p data-reveal className="mt-5 max-w-[48ch] text-lg text-forest">{retort.what}</p>
               <div className="mt-8 rounded-[1.5rem] bg-paper p-6">
                 <h3 className="flex items-center gap-2 text-xl font-semibold text-forest">

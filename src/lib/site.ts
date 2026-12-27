@@ -544,7 +544,7 @@ export const bplBenefits = [
 
 /** Retort packaging: why the food keeps, and how to make it with hot water. */
 export const retort = {
-  what: "Retort packing seals food in a pouch, then cooks it inside the sealed pouch at a high temperature. This kills germs, so the food stays safe and fresh for years without a fridge and without preservatives.",
+  what: "Retort packed food is sealed in a pouch, then cooked inside the sealed pouch at a high temperature. This kills germs, so the food stays safe and fresh for years without a fridge and without preservatives.",
   benefits: [
     ["Keeps for years", "A proposed shelf life of a minimum of 5 years and a maximum of 25 years, depending on the product and validated preservation process."],
     ["No preservatives", "Heat inside the sealed pouch keeps the food safe, not chemicals."],
