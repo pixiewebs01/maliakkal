@@ -57,6 +57,13 @@
       "when": 1797798969230,
       "tag": "0007_advisory_division",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798483658015,
+      "tag": "0008_church_registrations",
+      "breakpoints": true
     }
   ]
 }

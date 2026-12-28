@@ -493,12 +493,12 @@ export default function Home() {
           <div>
             <h2 data-reveal className="display text-[clamp(2.6rem,5.5vw,4.6rem)] text-forest">Work with us</h2>
             <p data-reveal className="mt-6 max-w-[46ch] text-lg text-stone">
-              Supply us through our tenders, join the Advisory Board, register a family below the poverty line, or
-              invest in shares.
+              Supply us through our tenders, join the Advisory Board, register a family below the poverty line,
+              register your church for Power and Water, or invest in shares.
             </p>
             <ol data-reveal-stagger className="mt-10 space-y-6">
               {[
-                ["Choose how to take part", "Tender registration, the Advisory Board, a BPL family, or share investment."],
+                ["Choose how to take part", "Tender registration, the Advisory Board, a BPL family, a church, or share investment."],
                 ["Pay the Fee for Tenders", "₹2,024 (Except Transport and Taxes) + 18% GST for each tender you apply for, paid online. The Advisory Board has its own fee: ₹2,024 (Except Taxes), after we confirm."],
               ].map(([t, d], i) => (
                 <li key={t} className="flex gap-5">

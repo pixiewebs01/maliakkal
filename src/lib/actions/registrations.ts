@@ -2,18 +2,18 @@
 
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { advisorRegistrations, bplRegistrations } from "@/db/schema";
+import { advisorRegistrations, bplRegistrations, churchRegistrations } from "@/db/schema";
 import { sendMail, siteUrl } from "@/lib/server/mail";
 import { nextNumber } from "@/lib/server/numbers";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { clientInfo } from "@/lib/server/session";
 import { UploadError, isFile, saveUpload } from "@/lib/server/uploads";
-import { ADVISORY_FEE_TEXT, MAX_UPLOAD_MB, REPLY_DAYS, advisorCategories, bplProofs } from "@/lib/portal";
+import { ADVISORY_FEE_TEXT, MAX_UPLOAD_MB, REPLY_DAYS, advisorCategories, bplProofs, churchNeeds } from "@/lib/portal";
 import { site } from "@/lib/site";
-import { advisorSchema, bplSchema, formToObject, zodErrors, type FormState } from "@/lib/validation";
+import { advisorSchema, bplSchema, churchSchema, formToObject, zodErrors, type FormState } from "@/lib/validation";
 
 /*
- * Public registration forms: the Trust Advisory Board and BPL families.
+ * Public registration forms: the Trust Advisory Board, BPL families and churches.
  * No account is needed. Each registration gets a number, the files go to private
  * storage, and the team is emailed.
  */
@@ -166,6 +166,45 @@ export async function submitBpl(_prev: FormState, form: FormData): Promise<FormS
       to: v.email,
       subject: `BPL family registration received: ${registrationNo}`,
       text: `Hello ${v.headName},\n\nWe have your family's registration. Your registration number is ${registrationNo}.\n\nOur team will check your documents and call you within ${REPLY_DAYS} days. Check the current stage any time: ${siteUrl()}/track\n\nOnce your family is verified, you can buy the full Food (Ready to Eat & Drink) package for ₹24 (Except Transport and Taxes).`,
+    });
+  }
+  return { ok: true, message: registrationNo };
+}
+
+/* ---------------------------------------------- churches, for power and water */
+
+export async function submitChurch(_prev: FormState, form: FormData): Promise<FormState> {
+  const values = formToObject(form);
+  const block = await limited("church");
+  if (block) return { ...block, values };
+
+  const parsed = churchSchema.safeParse(values);
+  if (!parsed.success) return { message: "Please check the highlighted fields.", errors: zodErrors(parsed.error), values };
+  const v = parsed.data;
+
+  const existing = await db.query.churchRegistrations.findFirst({
+    where: and(eq(churchRegistrations.phone, v.phone), inArray(churchRegistrations.status, [...OPEN])),
+    columns: { registrationNo: true },
+  });
+  if (existing) {
+    return { message: `A church is already registered with this mobile number (${existing.registrationNo}). Call ${site.phone} if you need to change anything.`, values };
+  }
+
+  const registrationNo = await nextNumber("CHR");
+  const [row] = await db
+    .insert(churchRegistrations)
+    .values({ registrationNo, ...v, email: v.email ?? null, notes: v.notes ?? null })
+    .returning({ id: churchRegistrations.id });
+
+  await notifyTeam(
+    `New church registration ${registrationNo}`,
+    `${v.churchName} registered for ${churchNeeds[v.need]}.\n\nContact: ${v.contactName}\nMobile: ${v.phone}${v.email ? `\nEmail: ${v.email}` : ""}\nPlace: ${v.district}, ${v.state} ${v.pincode}\n\n${siteUrl()}/admin/churches/${row.id}`,
+  );
+  if (v.email) {
+    await sendMail({
+      to: v.email,
+      subject: `Church registration received: ${registrationNo}`,
+      text: `Hello ${v.contactName},\n\nWe have the registration of ${v.churchName} for ${churchNeeds[v.need]}. Your registration number is ${registrationNo}.\n\nOur team will contact you within ${REPLY_DAYS} days. Check the current stage any time: ${siteUrl()}/track`,
     });
   }
   return { ok: true, message: registrationNo };

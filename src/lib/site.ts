@@ -114,6 +114,7 @@ export const moreNav = [
   { href: "/projects/food", label: "Food (Ready to Eat & Drink) & Foods (Ready to Cook)" },
   { href: "/fpos", label: "FPO (Farmer Producer Organisations)" },
   { href: "/registration-portal/bpl-family", label: "BPL Family Registration" },
+  { href: "/registration-portal/church", label: "Church Registration (Power & Water)" },
   { href: "/track", label: "Check Current Stage" },
   { href: "/complaints", label: "Complaint Cell" },
   { href: "/contact", label: "Contact Us" },
@@ -336,8 +337,13 @@ export const managementDivisions = {
     ["Christian Churches Worldwide", "Public registration, product purchases and charity distribution through participating Christian churches. They help people who can't register online and give food packages to registered BPL families."],
     ["Maliakkal International Group Pvt. Ltd.", "Corporate governance and finalisation of the Board of Directors. The company runs manufacturing and supply, and works with vendors under supply agreements."],
   ] as [string, string][],
-  /** After the nine, numbered "9+1". */
-  extra: { number: "9+1", name: "NGO (Under Construction)" },
+  /** After the nine, numbered 10 to 13. */
+  upcoming: [
+    "NGO (Under Construction)",
+    "Indian Post Office Franchise (Coming soon)",
+    "Agri Mall 24 (Coming soon)",
+    "One Nation One Price (Coming soon)",
+  ],
 };
 
 /** Who runs the projects: each partner's role and responsibilities. */
@@ -613,6 +619,14 @@ export const registrations = [
     note: "For the full Food (Ready to Eat & Drink) package, for life, once your documents are verified",
     text: "For families below the poverty line. Register online or through a participating local Christian church under the supervision of our authorised Group 4S (Ex-Military Teams) representatives.",
     href: "/registration-portal/bpl-family",
+  },
+  {
+    name: "Church registration for Power and Water",
+    short: "church for Power and Water",
+    fee: "",
+    note: "",
+    text: "Churches can register on this website to receive renewable power and clean drinking water for their own use.",
+    href: "/registration-portal/church",
   },
 ];
 

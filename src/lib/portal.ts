@@ -187,7 +187,15 @@ export const bplProofs = {
 } as const;
 export type BplProof = keyof typeof bplProofs;
 
-/** Status of an Advisory Board or BPL family registration. */
+/** What a church registers for. */
+export const churchNeeds = {
+  power: "Power",
+  water: "Water",
+  both: "Power and Water",
+} as const;
+export type ChurchNeed = keyof typeof churchNeeds;
+
+/** Status of an Advisory Board, BPL family or church registration. */
 export const requestStatuses: Record<string, { label: string; tone: Tone }> = {
   submitted: { label: "New", tone: "info" },
   under_review: { label: "Under review", tone: "info" },

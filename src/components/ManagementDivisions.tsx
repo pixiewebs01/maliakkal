@@ -2,7 +2,7 @@ import { managementDivisions } from "@/lib/site";
 
 /** The nine management divisions: a quick picture of how everything works, at the bottom of every page. */
 export function ManagementDivisions() {
-  const { title, intro, items, extra } = managementDivisions;
+  const { title, intro, items, upcoming } = managementDivisions;
   return (
     <section aria-labelledby="management-divisions" className="border-t border-line bg-paper-2">
       <div className="container-x py-14 md:py-16">
@@ -20,10 +20,12 @@ export function ManagementDivisions() {
               </span>
             </li>
           ))}
-          <li className="flex items-center gap-4 rounded-[1.5rem] bg-paper p-5 ring-1 ring-line">
-            <span className="display grid h-11 min-w-11 shrink-0 place-items-center rounded-full bg-forest px-3 text-xl text-lime">{extra.number}</span>
-            <span className="block text-xl font-semibold text-forest">{extra.name}</span>
-          </li>
+          {upcoming.map((name, i) => (
+            <li key={name} className="flex items-center gap-4 rounded-[1.5rem] bg-paper p-5 ring-1 ring-line">
+              <span className="display grid h-11 w-11 shrink-0 place-items-center rounded-full bg-forest text-xl text-lime">{items.length + i + 1}</span>
+              <span className="block text-xl font-semibold text-forest">{name}</span>
+            </li>
+          ))}
         </ol>
       </div>
     </section>

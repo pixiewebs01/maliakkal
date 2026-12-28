@@ -4,7 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { activities, advisorRegistrations, applications, bplRegistrations, complaints, documents, profiles, tenders, users } from "@/db/schema";
+import { activities, advisorRegistrations, applications, bplRegistrations, churchRegistrations, complaints, documents, profiles, tenders, users } from "@/db/schema";
 import { requireAdmin } from "@/lib/server/auth";
 import { sendMail, siteUrl } from "@/lib/server/mail";
 import { nextNumber } from "@/lib/server/numbers";
@@ -292,19 +292,25 @@ export async function setApplicationStatus(_prev: FormState, form: FormData): Pr
 }
 
 
-/* -------------------------------------------- Advisory Board and BPL families */
+/* ---------------------------------- Advisory Board, BPL families and churches */
 
 const REQUEST_STATUSES = ["submitted", "under_review", "approved", "rejected"] as const;
 
-/** Sets the status of an Advisory Board or BPL family registration, with an internal note. */
+const REQUEST_KINDS = {
+  advisor: { what: "Advisory Board registration", path: "advisory" },
+  bpl: { what: "BPL family registration", path: "bpl" },
+  church: { what: "church registration", path: "churches" },
+};
+
+/** Sets the status of an Advisory Board, BPL family or church registration, with an internal note. */
 export async function setRequestStatus(_prev: FormState, form: FormData): Promise<FormState> {
   const admin = await requireAdmin();
-  const kind = String(form.get("kind") ?? "");
+  const kind = String(form.get("kind") ?? "") as keyof typeof REQUEST_KINDS;
   const id = String(form.get("id") ?? "");
   const status = String(form.get("status") ?? "") as (typeof REQUEST_STATUSES)[number];
   const note = String(form.get("note") ?? "").trim().slice(0, 3000);
   const notify = form.get("notify") === "on";
-  if ((kind !== "advisor" && kind !== "bpl") || !uuidOk(id) || !REQUEST_STATUSES.includes(status)) return { message: "Choose a status." };
+  if (!Object.hasOwn(REQUEST_KINDS, kind) || !uuidOk(id) || !REQUEST_STATUSES.includes(status)) return { message: "Choose a status." };
 
   const set = { status, adminNote: note || null, reviewedAt: new Date(), reviewedBy: admin.id };
   const [row] =
@@ -314,6 +320,12 @@ export async function setRequestStatus(_prev: FormState, form: FormData): Promis
           .set(set)
           .where(eq(advisorRegistrations.id, id))
           .returning({ no: advisorRegistrations.registrationNo, name: advisorRegistrations.name, email: advisorRegistrations.email })
+      : kind === "church"
+      ? await db
+          .update(churchRegistrations)
+          .set(set)
+          .where(eq(churchRegistrations.id, id))
+          .returning({ no: churchRegistrations.registrationNo, name: churchRegistrations.contactName, email: churchRegistrations.email })
       : await db
           .update(bplRegistrations)
           .set(set)
@@ -324,18 +336,20 @@ export async function setRequestStatus(_prev: FormState, form: FormData): Promis
   const label = requestStatuses[status].label;
   let emailed = false;
   if (notify && row.email && (status === "approved" || status === "rejected")) {
-    const what = kind === "advisor" ? "Advisory Board registration" : "BPL family registration";
+    const what = REQUEST_KINDS[kind].what;
     const next =
       status === "rejected"
         ? `We're sorry, your ${what} ${row.no} was not approved. Call us if you'd like to know more.`
         : kind === "advisor"
           ? `Your ${what} ${row.no} is approved. Our team will contact you about paying the non-refundable registration fee of ${ADVISORY_FEE_TEXT} and your role on the board.`
+          : kind === "church"
+          ? `Your ${what} ${row.no} is approved. Our team will contact you about the next steps.`
           : `Your ${what} ${row.no} is approved. Your family can now buy the full Food (Ready to Eat & Drink) package for ₹24 (Except Transport and Taxes). Quote your registration number when you order.`;
     emailed = await sendMail({ to: row.email, subject: `Your ${what} ${row.no}: ${label}`, text: `Hello ${row.name},
 
 ${next}` });
   }
-  revalidatePath(kind === "advisor" ? `/admin/advisory/${id}` : `/admin/bpl/${id}`);
+  revalidatePath(`/admin/${REQUEST_KINDS[kind].path}/${id}`);
   return { ok: true, message: `Status set to ${label}.${emailed ? " They have been emailed." : ""}` };
 }
 

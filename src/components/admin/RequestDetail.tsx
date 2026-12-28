@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/portal";
 
 type Doc = { id: string; kind: string; label: string | null; originalName: string; mimeType: string; size: number; createdAt: Date };
 
-/** The detail page body shared by Advisory Board and BPL family registrations. */
+/** The detail page body shared by Advisory Board, BPL family and church registrations. */
 export function RequestDetail({
   kind,
   id,
@@ -23,7 +23,7 @@ export function RequestDetail({
   docs,
   aside,
 }: {
-  kind: "advisor" | "bpl";
+  kind: "advisor" | "bpl" | "church";
   id: string;
   status: string;
   adminNote: string | null;
@@ -34,10 +34,11 @@ export function RequestDetail({
   email: string | null;
   registrationNo: string;
   rows: [string, ReactNode][];
-  docs: Doc[];
+  /** Leave out when the form takes no documents. */
+  docs?: Doc[];
   aside?: ReactNode;
 }) {
-  const what = kind === "advisor" ? "Advisory Board registration" : "BPL family registration";
+  const what = { advisor: "Advisory Board registration", bpl: "BPL family registration", church: "church registration" }[kind];
   const waText = encodeURIComponent(`Hello ${name}, this is Maliakkal Groups about your ${what} ${registrationNo}.`);
   const btn = "inline-flex items-center gap-2 rounded-full bg-forest px-4 py-2 font-semibold text-paper hover:bg-leaf";
   return (
@@ -55,12 +56,14 @@ export function RequestDetail({
               ))}
           </dl>
         </Card>
-        <Card>
-          <h2 className="display text-2xl text-forest">Documents</h2>
-          <div className="mt-4">
-            <DocumentList docs={docs.map((d) => ({ ...d, createdAt: d.createdAt.toISOString() }))} canDelete={false} />
-          </div>
-        </Card>
+        {docs ? (
+          <Card>
+            <h2 className="display text-2xl text-forest">Documents</h2>
+            <div className="mt-4">
+              <DocumentList docs={docs.map((d) => ({ ...d, createdAt: d.createdAt.toISOString() }))} canDelete={false} />
+            </div>
+          </Card>
+        ) : null}
       </div>
       <div className="space-y-6">
         {aside}

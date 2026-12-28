@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { advisorCategories, advisorDivisions, applicantTypes, bplProofs, complaintTopics, contactChannels, productCategories, qualifications } from "./portal";
+import { advisorCategories, advisorDivisions, applicantTypes, bplProofs, churchNeeds, complaintTopics, contactChannels, productCategories, qualifications } from "./portal";
 
 /** Turns FormData into a plain object. Blank fields become undefined; `multi` fields become arrays. */
 export function formToObject(form: FormData, multi: string[] = []) {
@@ -272,6 +272,19 @@ export const bplSchema = z.object({
   churchName: optText(160),
   notes: optText(1000),
   declaration: z.literal("on", { error: "Confirm the details are true to continue." }),
+});
+
+export const churchSchema = z.object({
+  churchName: required(160, "Enter the name of the church.", 2),
+  contactName: required(120, "Enter the name of the person we should contact.", 2),
+  phone: z.string({ error: "Enter a mobile number we can call." }).pipe(phone),
+  email: optEmail,
+  address: required(400, "Enter the street and village or town of the church.", 5),
+  district: required(80, "Enter the district.", 2),
+  state: required(80, "Enter the state.", 2),
+  pincode: z.string({ error: "Enter the PIN code." }).regex(/^\d{6}$/, "Enter the 6-digit PIN code."),
+  need: z.enum(Object.keys(churchNeeds) as [keyof typeof churchNeeds], { error: "Choose what your church needs." }),
+  notes: optText(1000),
 });
 
 /* ---------------------------------------------------------- complaint cell */

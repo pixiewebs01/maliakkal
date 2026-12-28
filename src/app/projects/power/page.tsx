@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ChartLine, HandCoins, HeartHandshake } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { ButtonLink } from "@/components/Button";
+import { ChurchRegister } from "@/components/ChurchRegister";
 import { eGenerator, site, waLink } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -90,6 +91,8 @@ export default function PowerPage() {
             </div>
           </div>
         </article>
+
+        <ChurchRegister className="mt-6" />
 
         <p className="mt-10 max-w-[60ch] text-stone">
           Questions? Call or WhatsApp{" "}

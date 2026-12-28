@@ -3,9 +3,9 @@
 import { useActionState, useState, useSyncExternalStore, startTransition, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import { submitAdvisor, submitBpl } from "@/lib/actions/registrations";
+import { submitAdvisor, submitBpl, submitChurch } from "@/lib/actions/registrations";
 import { FieldError, FormMessage, SelectField, SubmitButton, TextArea, TextField, inputClass } from "@/components/forms";
-import { ADVISORY_FEE_TEXT, MAX_UPLOAD_MB, REPLY_DAYS, advisorCategories, advisorDivisions, bplProofs } from "@/lib/portal";
+import { ADVISORY_FEE_TEXT, MAX_UPLOAD_MB, REPLY_DAYS, advisorCategories, advisorDivisions, bplProofs, churchNeeds } from "@/lib/portal";
 import type { FormState } from "@/lib/validation";
 
 const fileClass = `${inputClass} file:mr-4 file:rounded-full file:border-0 file:bg-forest file:px-4 file:py-2 file:font-semibold file:text-paper`;
@@ -222,6 +222,49 @@ export function BplForm() {
 
       <FormMessage state={state} />
       <SubmitButton pendingText="Sending…" className="w-full sm:w-auto">Register the family</SubmitButton>
+    </form>
+  );
+}
+
+/* ---------------------------------------------- churches, for power and water */
+
+export function ChurchForm() {
+  const { state, action, onSubmit, v, e } = useForm(submitChurch);
+
+  if (state?.ok && state.message) {
+    return (
+      <Done title="Church registered" number={state.message}>
+        Our team will contact you within {REPLY_DAYS} days about power and water for your church.
+      </Done>
+    );
+  }
+
+  return (
+    <form action={action} onSubmit={onSubmit} noValidate className="space-y-6">
+      <section className={box}>
+        <h2 className="display text-3xl text-forest">Your church</h2>
+        <TextField name="churchName" label="Name of the church" autoComplete="organization" defaultValue={v.churchName} error={e.churchName} />
+        <SelectField name="need" label="What does your church need?" options={Object.entries(churchNeeds)} defaultValue={v.need} error={e.need} />
+        <TextArea name="address" label="Address of the church" hint="Street, and village or town." rows={2} autoComplete="street-address" defaultValue={v.address} error={e.address} />
+        <div className="grid gap-5 sm:grid-cols-3">
+          <TextField name="district" label="District" defaultValue={v.district} error={e.district} />
+          <TextField name="state" label="State" autoComplete="address-level1" defaultValue={v.state ?? "Kerala"} error={e.state} />
+          <TextField name="pincode" label="PIN code" inputMode="numeric" autoComplete="postal-code" maxLength={6} defaultValue={v.pincode} error={e.pincode} />
+        </div>
+      </section>
+
+      <section className={box}>
+        <h2 className="display text-3xl text-forest">Contact person</h2>
+        <TextField name="contactName" label="Full name" autoComplete="name" defaultValue={v.contactName} error={e.contactName} />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField name="phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91" defaultValue={v.phone} error={e.phone} />
+          <TextField name="email" label="Email" type="email" autoComplete="email" optional defaultValue={v.email} error={e.email} />
+        </div>
+        <TextArea name="notes" label="Anything we should know" optional rows={3} defaultValue={v.notes} error={e.notes} />
+      </section>
+
+      <FormMessage state={state} />
+      <SubmitButton pendingText="Sending…" className="w-full sm:w-auto">Register the church</SubmitButton>
     </form>
   );
 }

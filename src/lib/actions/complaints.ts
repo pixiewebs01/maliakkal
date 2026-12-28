@@ -2,7 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { advisorRegistrations, applications, bplRegistrations, complaints, profiles, users } from "@/db/schema";
+import { advisorRegistrations, applications, bplRegistrations, churchRegistrations, complaints, profiles, users } from "@/db/schema";
 import { sendMail, siteUrl } from "@/lib/server/mail";
 import { nextNumber } from "@/lib/server/numbers";
 import { rateLimit } from "@/lib/server/rate-limit";
@@ -66,6 +66,10 @@ async function lookUp(no: string): Promise<Found | null> {
     case "BPL": {
       const [r] = await db.select().from(bplRegistrations).where(eq(bplRegistrations.registrationNo, no));
       return r ? { what: "BPL family registration", kind: "request", status: r.status, since: r.createdAt, phones: [r.phone] } : null;
+    }
+    case "CHR": {
+      const [r] = await db.select().from(churchRegistrations).where(eq(churchRegistrations.registrationNo, no));
+      return r ? { what: "Church registration", kind: "request", status: r.status, since: r.createdAt, phones: [r.phone] } : null;
     }
     case "CMP": {
       const [r] = await db.select().from(complaints).where(eq(complaints.complaintNo, no));

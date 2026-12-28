@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Check } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { ButtonLink } from "@/components/Button";
+import { ChurchRegister } from "@/components/ChurchRegister";
 import { waLink, waterGenerator } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -236,6 +237,10 @@ export default function WaterProjectPage() {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="container-x pb-20 md:pb-28">
+        <ChurchRegister />
       </section>
 
       <section id="generator" className="scroll-mt-28 bg-forest text-paper">

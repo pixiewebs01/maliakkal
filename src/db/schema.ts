@@ -118,6 +118,8 @@ export const advisorCategoryEnum = pgEnum("advisor_category", [
 ]);
 
 /** How a family shows it is below the poverty line. */
+export const churchNeedEnum = pgEnum("church_need", ["power", "water", "both"]);
+
 export const bplProofEnum = pgEnum("bpl_proof", ["ration_card_aay", "ration_card_phh", "bpl_certificate", "income_certificate", "other"]);
 
 export const activityTypeEnum = pgEnum("activity_type", ["status_change", "contact", "note", "email"]);
@@ -414,6 +416,32 @@ export const bplRegistrations = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [index("bpl_registrations_status_idx").on(t.status, t.createdAt), index("bpl_registrations_phone_idx").on(t.phone)],
+);
+
+/** Registration of a church for power, water or both, for its own use. No account needed. */
+export const churchRegistrations = pgTable(
+  "church_registrations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    registrationNo: text("registration_no").notNull().unique(),
+    churchName: text("church_name").notNull(),
+    contactName: text("contact_name").notNull(),
+    phone: text("phone").notNull(),
+    email: text("email"),
+    address: text("address").notNull(),
+    district: text("district").notNull(),
+    state: text("state").notNull(),
+    pincode: text("pincode").notNull(),
+    need: churchNeedEnum("need").notNull(),
+    notes: text("notes"),
+    status: requestStatusEnum("status").notNull().default("submitted"),
+    adminNote: text("admin_note"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("church_registrations_status_idx").on(t.status, t.createdAt), index("church_registrations_phone_idx").on(t.phone)],
 );
 
 /** Complaint Cell: complaints from customers, vendors and anyone else. No account needed. */
