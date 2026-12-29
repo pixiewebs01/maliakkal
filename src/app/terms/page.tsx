@@ -41,7 +41,7 @@ export default function TermsPage() {
               </li>
               <li>
                 <strong>Foods (Ready to Cook)</strong> means the raw material for Foods: mixed millets and pulses, mixed
-                rice, dehydrated vegetables and dehydrated fruits, 1 kg each.
+                rice, dehydrated vegetables and mixed pulses, 1 kg each.
               </li>
               <li>
                 <strong>Package</strong> means all the products of Food or of Foods, given together as one kit.

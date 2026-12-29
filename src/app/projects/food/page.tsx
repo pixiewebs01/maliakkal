@@ -23,7 +23,7 @@ const priceRows: [string, string][] = [
 const foodsRules = {
   making: [
     "Every product is dehydrated before it is packed.",
-    "The range: mixed millets and pulses, mixed rice, vegetables and fruits.",
+    "The range: mixed millets and pulses, mixed rice, vegetables and mixed pulses.",
     "Everything is retort packed.",
     "Quality, quantity, hygiene and food safety are kept up through production and packing.",
   ],
@@ -46,7 +46,7 @@ const foodsRules = {
 /** Dehydrating: highlighted on the Food page. */
 const dehydrated: { icon: typeof Sun; title: string; text: string }[] = [
   { icon: Sun, title: "Dehydrated foods", text: "Water is gently taken out, so the food keeps its goodness and is light to store and carry." },
-  { icon: Apple, title: "Dehydrated fruits", text: "24 fruits, including jackfruit, in our mixed fruits. Fruits are also part of the Foods (Ready to Cook) range." },
+  { icon: Apple, title: "Dehydrated fruits", text: "24 fruits, including jackfruit, in our Food (Ready to Eat & Drink) mixed fruits." },
   { icon: Carrot, title: "Dehydrated vegetables", text: "24 vegetables in our pickle, and vegetables ready to cook in the Foods (Ready to Cook) range." },
 ];
 

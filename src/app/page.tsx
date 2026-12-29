@@ -43,7 +43,7 @@ const buyPackages = [
     kind: "(Ready to Cook)",
     note: "Raw Material of Natural Food",
     life: null,
-    plain: "Cook it at home: millets, pulses, rice, vegetables and fruits.",
+    plain: "Cook it at home: millets, pulses, rice and vegetables.",
     hot: null,
     set: f.foods.set,
     itemPrice: f.foods.itemPrice,
@@ -85,7 +85,7 @@ const inThePackage: [string, [string, string][]][] = [
       ["Mixed millets and pulses", "a blend of multiple millet varieties"],
       ["Mixed rice", "black rice, Rakthashali and other rice varieties"],
       ["Dehydrated vegetables", "a mixed vegetable blend"],
-      ["Dehydrated fruits", "assorted fruits"],
+      ["Mixed pulses", "a blend of multiple pulse varieties"],
     ],
   ],
 ];

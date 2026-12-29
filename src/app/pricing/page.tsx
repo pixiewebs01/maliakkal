@@ -79,7 +79,7 @@ export default function PricingPage() {
             <>
               <p>
                 Raw material for Foods: dehydrated items of {foods.weight} each: mixed millets and pulses, mixed rice (including black rice and
-                Rakthashali), vegetables and fruits.
+                Rakthashali), vegetables and mixed pulses.
               </p>
               <PriceTable
                 note="(Except Transport and Taxes)"

@@ -34,7 +34,7 @@ const why: [string, string][] = [
   ["A reply within 5 days", `We review every registration and contact you within ${REPLY_DAYS} days by telephone, WhatsApp, email or post.`],
 ];
 
-const supply = [...foodProducts, "Raw material for Foods (Ready to Cook): millets and pulses, rice, vegetables and fruits"];
+const supply = [...foodProducts, "Raw material for Foods (Ready to Cook): millets and pulses, rice and vegetables"];
 
 const steps: [string, string][] = [
   ["Create an account", "With your name, mobile number and email."],

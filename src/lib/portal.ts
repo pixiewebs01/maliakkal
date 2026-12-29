@@ -402,15 +402,15 @@ export const tenderTracks = {
     href: "/tenders/foods-raw-materials",
     categories: ["foods_raw"] as ProductCategory[],
     intro:
-      "Only for FPO (Farmer Producer Organisations) that supply the raw material for Foods (Ready to Cook): millets and pulses, rice, vegetables and fruits.",
+      "Only for FPO (Farmer Producer Organisations) that supply the raw material for Foods (Ready to Cook): millets and pulses, rice and vegetables.",
     points: [
       ["Who can apply", "Only. FPO (Farmer Producer Organisations)."],
-      ["Items required", "Raw material for Foods (Ready to Cook): millets and pulses, rice (such as black rice and Rakthashali), and 100% dehydrated vegetables and fruits. Anything perishable must be dehydrated."],
+      ["Items required", "Raw material for Foods (Ready to Cook): millets and pulses, rice (such as black rice and Rakthashali), and 100% dehydrated vegetables. Anything perishable must be dehydrated."],
     ] as [string, string][],
     terms: [
       ["Who can apply", "Only registered FPO (Farmer Producer Organisations), including new FPO, who grow or supply food raw materials."],
-      ["What you can supply", "The raw material for Foods (Ready to Cook), such as millets and pulses, rice, vegetables and fruits, as listed in each tender."],
-      DEHYDRATED_TERM,
+      ["What you can supply", "The raw material for Foods (Ready to Cook), such as millets and pulses, rice and vegetables, as listed in each tender."],
+      [DEHYDRATED_TERM[0], DEHYDRATED_TERM[1].replace("Vegetables and fruits", "Vegetables")],
       ["Bank guarantee", "Give a bank guarantee equal to 100% of the total project cost, as stated in the tender, before the purchase order is issued."],
       ["Quality", "Raw materials must match the quality, quantity and packing in the tender, and be free from harmful chemicals. Each lot may be tested before we accept it, and a lot that fails can be returned."],
       ["Price", "Quote a firm price that includes transport to the delivery place, unless the tender says otherwise."],

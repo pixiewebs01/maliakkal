@@ -227,10 +227,10 @@ export const sectors = [
     name: "Foods",
     web: "foods.maliakkalgroup.com",
     kind: "(Ready to Cook)",
-    text: "Dehydrated items, 1 kg each at ₹124 (Except Transport and Taxes): mixed millets and pulses, mixed rice, vegetables and fruits. ₹534 (Except Transport and Taxes) for the full package, ₹124 for registered BPL families (Except Transport and Taxes). Retort packed.",
+    text: "Dehydrated items, 1 kg each at ₹124 (Except Transport and Taxes): mixed millets and pulses, mixed rice, vegetables and mixed pulses. ₹534 (Except Transport and Taxes) for the full package, ₹124 for registered BPL families (Except Transport and Taxes). Retort packed.",
     href: "/projects/food#ready-to-cook",
-    image: "/images/site/foods-range-packs.jpg",
-    alt: "The four Foods (Ready to Cook) packs: mixed millets and pulses, mixed rice, dehydrated vegetables and dehydrated fruits, each 1 kg for ₹124",
+    image: "/images/site/foods-range-pulses.jpg",
+    alt: "The four Foods (Ready to Cook) packs: mixed millets and pulses, mixed rice, dehydrated vegetables and mixed pulses, each 1 kg for ₹124",
   },
   {
     name: "Power",
@@ -266,11 +266,11 @@ export const projects = [
   {
     slug: "foods",
     name: "Foods (Ready to Cook)",
-    short: "Dehydrated items, 1 kg each at ₹124 (Except Transport and Taxes): mixed millets and pulses, mixed rice, vegetables and fruits. ₹534 (Except Transport and Taxes) for the full package, ₹124 for registered BPL families (Except Transport and Taxes). Retort packed.",
+    short: "Dehydrated items, 1 kg each at ₹124 (Except Transport and Taxes): mixed millets and pulses, mixed rice, vegetables and mixed pulses. ₹534 (Except Transport and Taxes) for the full package, ₹124 for registered BPL families (Except Transport and Taxes). Retort packed.",
     href: "/projects/food#ready-to-cook",
-    image: "/images/site/foods-range-packs.jpg",
+    image: "/images/site/foods-range-pulses.jpg",
     fit: "contain",
-    alt: "The four Foods (Ready to Cook) packs: mixed millets and pulses, mixed rice, dehydrated vegetables and dehydrated fruits, each 1 kg for ₹124",
+    alt: "The four Foods (Ready to Cook) packs: mixed millets and pulses, mixed rice, dehydrated vegetables and mixed pulses, each 1 kg for ₹124",
   },
   {
     slug: "power",
@@ -328,7 +328,7 @@ export const managementDivisions = {
     "Our operations are structured across nine divisions, working together to ensure effective management, sustainable development and public welfare.",
   items: [
     ["Food (Ready to Eat & Drink)", "Ready-to-eat food and ready-to-drink beverages: noodles, vegetable pickle, dehydrated mixed fruits, immunity tea and immunity black coffee. Retort packed, so nothing needs cooking or a fridge."],
-    ["Foods (Ready to Cook)", "Ready-to-cook food products, the raw material of natural food: mixed millets and pulses, mixed rice, dehydrated vegetables and dehydrated fruits, in 1 kg packs."],
+    ["Foods (Ready to Cook)", "Ready-to-cook food products, the raw material of natural food: mixed millets and pulses, mixed rice, dehydrated vegetables and mixed pulses, in 1 kg packs."],
     ["Power", "Renewable energy solutions from sun and wind, with battery storage and the silent E-Generator that replaces diesel generators."],
     ["Water", "Production of clean, alkaline drinking water from air. The machines make up to 1000 litres a day, with no well, river or pipeline."],
     ["FPO (Farmer Producer Organisation)", "Agricultural production, manufacturing and worldwide project coordination. Farmers' organisations grow and make our Food & Foods, and are paid the production cost plus a 50% profit margin."],
@@ -423,7 +423,7 @@ export const waterGenerator = {
 
 /**
  * Food (Ready to Eat & Drink): five products at ₹24 each, sold together in a bucket.
- * Foods (Ready to Cook): four dehydrated items, 1 kg each: mixed millets and pulses, mixed rice, vegetables and fruits.
+ * Foods (Ready to Cook): four dehydrated items, 1 kg each: mixed millets and pulses, mixed rice, vegetables and mixed pulses.
  */
 export const foodRange = {
   /** The bucket the Food & Foods packs are given out in. */
@@ -444,7 +444,7 @@ export const foodRange = {
     bplPrice: 124,
     /** The bucket and packing: 4 × ₹124 = ₹496, plus ₹38 = ₹534. */
     bucketPrice: 38,
-    set: { image: "/images/site/foods-kit-set.jpg", alt: "The Foods (Ready to Cook) set: behind, both sides of the bucket, one with \"we serve food and foods\" and Matthew 11:28, the other with Acts 16:31 and Acts 4:12; in front, the Mixed Rice, Dehydrated Vegetables, Mixed Millets & Pulses and Dehydrated Fruits packs, 1 kg and ₹124 each" },
+    set: { image: "/images/site/foods-kit-pulses.jpg", alt: "The Foods (Ready to Cook) set: behind, both sides of the bucket, one with \"we serve food and foods\" and Matthew 11:28, the other with Acts 16:31 and Acts 4:12; in front, the Mixed Rice, Dehydrated Vegetables, Mixed Millets & Pulses and Mixed Pulses packs, 1 kg and ₹124 each" },
   },
   /** Proposed, depending on the product and the validated preservation process. */
   shelfLife: { min: 5, max: 25, text: "Proposed shelf life: a minimum of 5 years and a maximum of 25 years, depending on the product and validated preservation process." },
@@ -522,7 +522,7 @@ export const foodRange = {
     },
   ],
   /** Foods (Ready to Cook): four items, 1 kg each. */
-  foodsDescription: "Dehydrated items produced by Farmer Producer Organisations (FPO): mixed millets and pulses, mixed rice, vegetables and fruits. All are dehydrated and packed using suitable retort packaging technology to preserve their quality.",
+  foodsDescription: "Dehydrated items produced by Farmer Producer Organisations (FPO): mixed millets and pulses, mixed rice, vegetables and mixed pulses. All are dehydrated and packed using suitable retort packaging technology to preserve their quality.",
   foodsDetails: [
     ["Price per item", "₹124 (Except Transport and Taxes)"],
     ["Net weight per item", "1 kg"],
@@ -535,7 +535,7 @@ export const foodRange = {
     { name: "Mixed millets & pulses", text: "Dehydrated. 1 kg, ₹124 (Except Transport and Taxes).", image: "/images/site/foods-pack-millets.jpg", alt: "The Foods (Ready to Cook) Mixed Millets & Pulses pack: 1 kg, ₹124" },
     { name: "Mixed dehydrated rice", text: "Including black rice and Rakthashali. 1 kg, ₹124 (Except Transport and Taxes).", image: "/images/site/foods-pack-rice.jpg", alt: "The Foods (Ready to Cook) Mixed Rice pack, with black rice and Rakthashali: 1 kg, ₹124" },
     { name: "Dehydrated vegetables", text: "1 kg, ₹124 (Except Transport and Taxes).", image: "/images/site/foods-pack-vegetables.jpg", alt: "The Foods (Ready to Cook) Dehydrated Vegetables pack: 1 kg, ₹124" },
-    { name: "Dehydrated fruits", text: "1 kg, ₹124 (Except Transport and Taxes).", image: "/images/site/foods-pack-fruits.jpg", alt: "The Foods (Ready to Cook) Dehydrated Fruits pack: 1 kg, ₹124" },
+    { name: "Mixed pulses", text: "1 kg, ₹124 (Except Transport and Taxes).", image: "/images/site/foods-pack-pulses.jpg", alt: "The Foods (Ready to Cook) Mixed Pulses pack: 1 kg, ₹124" },
   ],
 };
 
@@ -593,7 +593,7 @@ export const eGenerator = {
 export const foodItems = {
   eat: ["noodles", "vegetable pickle", "dehydrated mixed fruits"],
   drink: ["herbal immunity tea", "herbal black coffee"],
-  cook: ["mixed millets and pulses", "mixed rice", "dehydrated vegetables", "dehydrated fruits"],
+  cook: ["mixed millets and pulses", "mixed rice", "dehydrated vegetables", "mixed pulses"],
 };
 
 
@@ -706,7 +706,7 @@ export const moreFaqs = {
     },
     {
       q: "What can FPO (Farmer Producer Organisations) supply?",
-      a: "Our Food (Ready to Eat & Drink) products (herbal immunity tea, herbal black coffee (made from dried jackfruit seeds), noodles, pickle and dehydrated mixed fruits) through the FPO tender for Food (Ready to Eat & Drink), and raw materials for Foods (Ready to Cook), such as millets, rice, vegetables and fruits, through the Foods (FPO) tender for raw material for Foods (Ready to Cook). Both tenders are only for Farmer Producer Organisations (FPO). Choose them under 'What you supply' in your registration.",
+      a: "Our Food (Ready to Eat & Drink) products (herbal immunity tea, herbal black coffee (made from dried jackfruit seeds), noodles, pickle and dehydrated mixed fruits) through the FPO tender for Food (Ready to Eat & Drink), and raw materials for Foods (Ready to Cook), such as millets, pulses, rice and vegetables, through the Foods (FPO) tender for raw material for Foods (Ready to Cook). Both tenders are only for Farmer Producer Organisations (FPO). Choose them under 'What you supply' in your registration.",
     },
     {
       q: "We are a new Farmer Producer Organisation (FPO) with no tender experience. Can we apply?",
