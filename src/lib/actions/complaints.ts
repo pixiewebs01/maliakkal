@@ -2,12 +2,12 @@
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { advisorRegistrations, applications, bplRegistrations, churchRegistrations, complaints, profiles, users } from "@/db/schema";
+import { advisorRegistrations, applications, bplRegistrations, churchRegistrations, complaints, personRegistrations, profiles, users } from "@/db/schema";
 import { sendMail, siteUrl } from "@/lib/server/mail";
 import { nextNumber } from "@/lib/server/numbers";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { clientInfo } from "@/lib/server/session";
-import { complaintTopics, type StageKind } from "@/lib/portal";
+import { complaintTopics, personRoles, type StageKind } from "@/lib/portal";
 import { site } from "@/lib/site";
 import { complaintSchema, formToObject, phone as phoneSchema, zodErrors, type FormState } from "@/lib/validation";
 
@@ -70,6 +70,13 @@ async function lookUp(no: string): Promise<Found | null> {
     case "CHR": {
       const [r] = await db.select().from(churchRegistrations).where(eq(churchRegistrations.registrationNo, no));
       return r ? { what: "Church registration", kind: "request", status: r.status, since: r.createdAt, phones: [r.phone] } : null;
+    }
+    case "EMP":
+    case "INV":
+    case "DIR":
+    case "GRP": {
+      const [r] = await db.select().from(personRegistrations).where(eq(personRegistrations.registrationNo, no));
+      return r ? { what: `${personRoles[r.role]} registration`, kind: "request", status: r.status, since: r.createdAt, phones: [r.phone] } : null;
     }
     case "CMP": {
       const [r] = await db.select().from(complaints).where(eq(complaints.complaintNo, no));

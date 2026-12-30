@@ -88,7 +88,7 @@ export function NoteForm({ userId }: { userId: string }) {
 }
 
 /** Review an Advisory Board or BPL family registration. */
-export function RequestStatusForm({ kind, id, status, note, hasEmail }: { kind: "advisor" | "bpl" | "church"; id: string; status: string; note: string | null; hasEmail: boolean }) {
+export function RequestStatusForm({ kind, id, status, note, hasEmail }: { kind: "advisor" | "bpl" | "church" | "person"; id: string; status: string; note: string | null; hasEmail: boolean }) {
   const [state, action] = useActionState(setRequestStatus, undefined);
   const options = Object.entries(requestStatuses).map(([k, v]) => [k, v.label] as [string, string]);
   return (

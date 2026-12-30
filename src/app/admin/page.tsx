@@ -35,6 +35,7 @@ async function Overview() {
     ["New Advisory Board registrations", o.newAdvisors, "/admin/advisory?status=submitted"],
     ["New BPL families", o.newBpl, "/admin/bpl?status=submitted"],
     ["New churches", o.newChurches, "/admin/churches?status=submitted"],
+    ["New employees & others", o.newPeople, "/admin/people?status=submitted"],
     ["New complaints", o.newComplaints, "/admin/complaints?status=received"],
   ];
   return (

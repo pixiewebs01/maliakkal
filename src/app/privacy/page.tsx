@@ -58,6 +58,11 @@ export default function PrivacyPage() {
                   your product details.
                 </li>
                 <li>
+                  <strong className="text-forest">Employee, employer, director and Group 4S registrations:</strong> your contact details and, for
+                  employees, your date of birth, position, profile, CV, biodata, a document attested by your ward member, and the names and
+                  mobile numbers of two references
+                </li>
+                <li>
                   <strong className="text-forest">Payments:</strong> the Razorpay payment and order IDs, the amount, the
                   date and whether the payment succeeded. We do not receive or store your card number, CVV, UPI PIN or net
                   banking password.

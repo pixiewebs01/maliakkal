@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, Church, ClipboardList, FileText, Gavel, HeartHandshake, LayoutDashboard, MessageSquareWarning, ShieldCheck, UserCog, Users } from "lucide-react";
+import { Briefcase, Church, ClipboardList, FileText, Gavel, HeartHandshake, IdCard, LayoutDashboard, MessageSquareWarning, ShieldCheck, UserCog, Users } from "lucide-react";
 
-const icons = { Briefcase, Church, ClipboardList, FileText, Gavel, HeartHandshake, LayoutDashboard, MessageSquareWarning, ShieldCheck, UserCog, Users };
+const icons = { Briefcase, Church, ClipboardList, FileText, Gavel, HeartHandshake, IdCard, LayoutDashboard, MessageSquareWarning, ShieldCheck, UserCog, Users };
 
 export type NavItem = { href: string; label: string; icon: keyof typeof icons; exact?: boolean };
 

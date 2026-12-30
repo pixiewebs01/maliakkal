@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, count, desc, eq, ilike, inArray, isNull, lt, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { activities, advisorRegistrations, applications, bplRegistrations, churchRegistrations, complaints, documents, profiles, referees, tenders, users } from "@/db/schema";
+import { activities, advisorRegistrations, applications, bplRegistrations, churchRegistrations, complaints, documents, personRegistrations, profiles, referees, tenders, users } from "@/db/schema";
 import { REPLY_DAYS } from "@/lib/portal";
 import { requireAdmin } from "./auth";
 
@@ -11,7 +11,7 @@ const replyDue = sql`now() - make_interval(days => ${REPLY_DAYS})`;
 
 export async function getOverview() {
   await requireAdmin();
-  const [byStatus, overdue, openTenders, newApps, newAdvisors, newBpl, newChurches, newComplaints, recent] = await Promise.all([
+  const [byStatus, overdue, openTenders, newApps, newAdvisors, newBpl, newChurches, newPeople, newComplaints, recent] = await Promise.all([
     db.select({ status: profiles.status, n: count() }).from(profiles).groupBy(profiles.status),
     db.$count(profiles, and(inArray(profiles.status, ["submitted", "under_review"]), isNull(profiles.firstContactedAt), lt(profiles.submittedAt, replyDue))),
     db.$count(tenders, eq(tenders.status, "open")),
@@ -19,6 +19,7 @@ export async function getOverview() {
     db.$count(advisorRegistrations, eq(advisorRegistrations.status, "submitted")),
     db.$count(bplRegistrations, eq(bplRegistrations.status, "submitted")),
     db.$count(churchRegistrations, eq(churchRegistrations.status, "submitted")),
+    db.$count(personRegistrations, eq(personRegistrations.status, "submitted")),
     db.$count(complaints, eq(complaints.status, "received")),
     db
       .select({ userId: profiles.userId, name: users.name, org: profiles.organisationName, status: profiles.status, submittedAt: profiles.submittedAt, registrationNo: profiles.registrationNo })
@@ -29,7 +30,7 @@ export async function getOverview() {
       .limit(8),
   ]);
   const counts = Object.fromEntries(byStatus.map((r) => [r.status, r.n])) as Record<string, number>;
-  return { counts, overdue, openTenders, newApps, newAdvisors, newBpl, newChurches, newComplaints, recent };
+  return { counts, overdue, openTenders, newApps, newAdvisors, newBpl, newChurches, newPeople, newComplaints, recent };
 }
 
 export type RegistrationFilters = { q?: string; status?: string; type?: string; category?: string; overdue?: string };
@@ -269,7 +270,7 @@ export async function listChurches(f: RequestFilters) {
   if (f.category) where.push(sql`${t.need}::text = ${f.category}`);
   if (f.q) {
     const q = like(f.q);
-    where.push(or(ilike(t.churchName, q), ilike(t.contactName, q), ilike(t.phone, q), ilike(t.registrationNo, q), ilike(t.district, q), ilike(t.pincode, q))!);
+    where.push(or(ilike(t.churchName, q), ilike(t.fatherName, q), ilike(t.bishopHouse, q), ilike(t.contactName, q), ilike(t.phone, q), ilike(t.registrationNo, q), ilike(t.district, q), ilike(t.pincode, q))!);
   }
   return db.select().from(t).where(where.length ? and(...where) : undefined).orderBy(desc(t.createdAt)).limit(500);
 }
@@ -278,6 +279,31 @@ export async function getChurch(id: string) {
   await requireAdmin();
   if (!uuidOk(id)) return null;
   const [row] = await db.select().from(churchRegistrations).where(eq(churchRegistrations.id, id));
+  if (!row) return null;
+  const reviewer = row.reviewedBy ? await db.query.users.findFirst({ where: eq(users.id, row.reviewedBy), columns: { name: true } }) : null;
+  return { ...row, reviewerName: reviewer?.name ?? null };
+}
+
+export async function listPeople(f: RequestFilters) {
+  await requireAdmin();
+  const t = personRegistrations;
+  const where: SQL[] = [];
+  if (f.status) where.push(sql`${t.status}::text = ${f.status}`);
+  if (f.category) where.push(sql`${t.role}::text = ${f.category}`);
+  if (f.q) {
+    const q = like(f.q);
+    where.push(or(ilike(t.name, q), ilike(t.phone, q), ilike(t.registrationNo, q), ilike(t.designation, q), ilike(t.district, q), ilike(t.pincode, q))!);
+  }
+  return db.select().from(t).where(where.length ? and(...where) : undefined).orderBy(desc(t.createdAt)).limit(500);
+}
+
+export async function getPerson(id: string) {
+  await requireAdmin();
+  if (!uuidOk(id)) return null;
+  const row = await db.query.personRegistrations.findFirst({
+    where: eq(personRegistrations.id, id),
+    with: { documents: { orderBy: asc(documents.createdAt) } },
+  });
   if (!row) return null;
   const reviewer = row.reviewedBy ? await db.query.users.findFirst({ where: eq(users.id, row.reviewedBy), columns: { name: true } }) : null;
   return { ...row, reviewerName: reviewer?.name ?? null };

@@ -115,6 +115,7 @@ export const moreNav = [
   { href: "/fpos", label: "FPO (Farmer Producer Organisations)" },
   { href: "/registration-portal/bpl-family", label: "BPL Family Registration" },
   { href: "/registration-portal/church", label: "Church Registration (Power & Water)" },
+  { href: "/registration-portal/people", label: "Employee, Employer, Director & Group 4S Registration" },
   { href: "/track", label: "Check Current Stage" },
   { href: "/complaints", label: "Complaint Cell" },
   { href: "/contact", label: "Contact Us" },
@@ -623,10 +624,18 @@ export const registrations = [
   {
     name: "Church registration for Power and Water",
     short: "church for Power and Water",
-    fee: "",
-    note: "",
+    fee: "₹2,024",
+    note: "Registration fee. If paying is difficult, you can request help.",
     text: "Churches can register on this website to receive renewable power and clean drinking water for their own use.",
     href: "/registration-portal/church",
+  },
+  {
+    name: "Employee, Employer, Director & Group 4S registration",
+    short: "Employee, Employer & others",
+    fee: "",
+    note: "",
+    text: "For employees (workers), employers (investors), directors and Group 4S (Ex-Military Teams).",
+    href: "/registration-portal/people",
   },
 ];
 

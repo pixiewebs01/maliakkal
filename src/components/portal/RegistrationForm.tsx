@@ -195,6 +195,16 @@ export function RegistrationForm({ initial }: { initial: FormValues }) {
         />
       </Section>
 
+      <section id="water-from-air" className="scroll-mt-28 rounded-[1.5rem] bg-forest p-6 text-paper md:p-8">
+        <h2 className="display text-3xl text-lime">Water from Air: complete operation through LC</h2>
+        <p className="mt-3 max-w-[60ch] text-lg">
+          With our technology advising, we are ready to provide the complete Water from Air operation through a Letter of Credit (LC).
+        </p>
+        <a href="/projects/water" target="_blank" rel="noopener" className="mt-4 inline-block font-semibold text-lime underline underline-offset-4">
+          See the Water from Air project
+        </a>
+      </section>
+
       <Section id="bank" title="Bank account" intro="Used to return your EMD. Optional now; we ask for it before any purchase order.">
         <TextField name="bankAccountName" label="Account holder name" optional defaultValue={s("bankAccountName")} error={e.bankAccountName} />
         <TextField name="bankName" label="Bank and branch" optional defaultValue={s("bankName")} error={e.bankName} />

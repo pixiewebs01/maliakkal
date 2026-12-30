@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { advisorCategories, advisorDivisions, applicantTypes, bplProofs, churchNeeds, complaintTopics, contactChannels, productCategories, qualifications } from "./portal";
+import { advisorCategories, advisorDivisions, applicantTypes, bplProofs, churchNeeds, complaintTopics, contactChannels, personRoles, productCategories, qualifications } from "./portal";
 
 /** Turns FormData into a plain object. Blank fields become undefined; `multi` fields become arrays. */
 export function formToObject(form: FormData, multi: string[] = []) {
@@ -274,8 +274,13 @@ export const bplSchema = z.object({
   declaration: z.literal("on", { error: "Confirm the details are true to continue." }),
 });
 
+/** A tick box that may be left empty. */
+const ticked = z.literal("on").optional().transform((v) => v === "on");
+
 export const churchSchema = z.object({
   churchName: required(160, "Enter the name of the church.", 2),
+  fatherName: required(120, "Enter the name of the Father.", 2),
+  bishopHouse: required(160, "Enter the Bishop House your church is under.", 2),
   contactName: required(120, "Enter the name of the person we should contact.", 2),
   phone: z.string({ error: "Enter a mobile number we can call." }).pipe(phone),
   email: optEmail,
@@ -284,7 +289,38 @@ export const churchSchema = z.object({
   state: required(80, "Enter the state.", 2),
   pincode: z.string({ error: "Enter the PIN code." }).regex(/^\d{6}$/, "Enter the 6-digit PIN code."),
   need: z.enum(Object.keys(churchNeeds) as [keyof typeof churchNeeds], { error: "Choose what your church needs." }),
+  feeHelp: ticked,
   notes: optText(1000),
+});
+
+/** Employers, directors and Group 4S: who they are and how to reach them. */
+export const personSchema = z.object({
+  role: z.enum(Object.keys(personRoles) as [keyof typeof personRoles], { error: "Choose how you are registering." }),
+  name: required(120, "Enter your full name.", 2),
+  phone: z.string({ error: "Enter your mobile number." }).pipe(phone),
+  email: optEmail,
+  address: required(400, "Enter your house name or number, street and village or town.", 5),
+  district: required(80, "Enter your district.", 2),
+  state: required(80, "Enter your state.", 2),
+  pincode: z.string({ error: "Enter your PIN code." }).regex(/^\d{6}$/, "Enter your 6-digit PIN code."),
+  feeHelp: ticked,
+  notes: optText(1000),
+  declaration: z.literal("on", { error: "Confirm the details are true to continue." }),
+});
+
+/** Employees also give their position, profile and two references. */
+export const employeeSchema = personSchema.extend({
+  dateOfBirth: z
+    .string({ error: "Enter your date of birth." })
+    .refine((v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && v > "1900-01-01" && new Date(v) < new Date(), "Enter a valid date of birth."),
+  designation: required(120, "Enter the position you are registering for.", 2),
+  profile: required(2000, "Tell us about yourself and your work, in a few words or more.", 10),
+  ref1Name: required(120, "Enter the name of your first reference.", 2),
+  ref1Phone: z.string({ error: "Enter their mobile number." }).pipe(phone),
+  ref1Relation: optText(80),
+  ref2Name: required(120, "Enter the name of your second reference.", 2),
+  ref2Phone: z.string({ error: "Enter their mobile number." }).pipe(phone),
+  ref2Relation: optText(80),
 });
 
 /* ---------------------------------------------------------- complaint cell */

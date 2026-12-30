@@ -45,6 +45,9 @@ async function Detail({ params }: { params: PageProps<"/admin/churches/[id]">["p
         registrationNo={c.registrationNo}
         rows={[
           ["Needs", churchNeeds[c.need]],
+          ["Name of the Father", c.fatherName],
+          ["Bishop House", c.bishopHouse],
+          ["Help with the fee", c.feeHelp ? "Asked for help" : "Not asked"],
           ["Contact person", c.contactName],
           ["Mobile", c.phone],
           ["Email", c.email ?? "Not given"],

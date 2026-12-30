@@ -4,7 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { activities, advisorRegistrations, applications, bplRegistrations, churchRegistrations, complaints, documents, profiles, tenders, users } from "@/db/schema";
+import { activities, advisorRegistrations, applications, bplRegistrations, churchRegistrations, complaints, documents, personRegistrations, profiles, tenders, users } from "@/db/schema";
 import { requireAdmin } from "@/lib/server/auth";
 import { sendMail, siteUrl } from "@/lib/server/mail";
 import { nextNumber } from "@/lib/server/numbers";
@@ -300,9 +300,10 @@ const REQUEST_KINDS = {
   advisor: { what: "Advisory Board registration", path: "advisory" },
   bpl: { what: "BPL family registration", path: "bpl" },
   church: { what: "church registration", path: "churches" },
+  person: { what: "registration", path: "people" },
 };
 
-/** Sets the status of an Advisory Board, BPL family or church registration, with an internal note. */
+/** Sets the status of an Advisory Board, BPL family, church or people registration, with an internal note. */
 export async function setRequestStatus(_prev: FormState, form: FormData): Promise<FormState> {
   const admin = await requireAdmin();
   const kind = String(form.get("kind") ?? "") as keyof typeof REQUEST_KINDS;
@@ -326,6 +327,12 @@ export async function setRequestStatus(_prev: FormState, form: FormData): Promis
           .set(set)
           .where(eq(churchRegistrations.id, id))
           .returning({ no: churchRegistrations.registrationNo, name: churchRegistrations.contactName, email: churchRegistrations.email })
+      : kind === "person"
+      ? await db
+          .update(personRegistrations)
+          .set(set)
+          .where(eq(personRegistrations.id, id))
+          .returning({ no: personRegistrations.registrationNo, name: personRegistrations.name, email: personRegistrations.email })
       : await db
           .update(bplRegistrations)
           .set(set)
@@ -342,7 +349,7 @@ export async function setRequestStatus(_prev: FormState, form: FormData): Promis
         ? `We're sorry, your ${what} ${row.no} was not approved. Call us if you'd like to know more.`
         : kind === "advisor"
           ? `Your ${what} ${row.no} is approved. Our team will contact you about paying the non-refundable registration fee of ${ADVISORY_FEE_TEXT} and your role on the board.`
-          : kind === "church"
+          : kind === "church" || kind === "person"
           ? `Your ${what} ${row.no} is approved. Our team will contact you about the next steps.`
           : `Your ${what} ${row.no} is approved. Your family can now buy the full Food (Ready to Eat & Drink) package for ₹24 (Except Transport and Taxes). Quote your registration number when you order.`;
     emailed = await sendMail({ to: row.email, subject: `Your ${what} ${row.no}: ${label}`, text: `Hello ${row.name},

@@ -15,6 +15,7 @@ const items = [
   { href: "/admin/advisory", label: "Advisory Board", icon: "Briefcase" as const },
   { href: "/admin/bpl", label: "BPL families", icon: "HeartHandshake" as const },
   { href: "/admin/churches", label: "Churches", icon: "Church" as const },
+  { href: "/admin/people", label: "Employees & others", icon: "IdCard" as const },
   { href: "/admin/complaints", label: "Complaint Cell", icon: "MessageSquareWarning" as const },
   { href: "/admin/team", label: "Admin team", icon: "ShieldCheck" as const },
   { href: "/admin/account", label: "Account", icon: "UserCog" as const },

@@ -2,18 +2,20 @@
 
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { advisorRegistrations, bplRegistrations, churchRegistrations } from "@/db/schema";
+import { advisorRegistrations, bplRegistrations, churchRegistrations, personRegistrations } from "@/db/schema";
 import { sendMail, siteUrl } from "@/lib/server/mail";
 import { nextNumber } from "@/lib/server/numbers";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { clientInfo } from "@/lib/server/session";
+import { storage } from "@/lib/server/storage";
 import { UploadError, isFile, saveUpload } from "@/lib/server/uploads";
-import { ADVISORY_FEE_TEXT, MAX_UPLOAD_MB, REPLY_DAYS, advisorCategories, bplProofs, churchNeeds } from "@/lib/portal";
+import { ADVISORY_FEE_TEXT, CHURCH_FEE_TEXT, MAX_UPLOAD_MB, REPLY_DAYS, advisorCategories, bplProofs, churchNeeds, personPrefixes, personRoles } from "@/lib/portal";
 import { site } from "@/lib/site";
-import { advisorSchema, bplSchema, churchSchema, formToObject, zodErrors, type FormState } from "@/lib/validation";
+import { advisorSchema, bplSchema, churchSchema, employeeSchema, formToObject, personSchema, zodErrors, type FormState } from "@/lib/validation";
 
 /*
- * Public registration forms: the Trust Advisory Board, BPL families and churches.
+ * Public registration forms: the Trust Advisory Board, BPL families, churches,
+ * and employees, employers, directors and Group 4S.
  * No account is needed. Each registration gets a number, the files go to private
  * storage, and the team is emailed.
  */
@@ -198,13 +200,85 @@ export async function submitChurch(_prev: FormState, form: FormData): Promise<Fo
 
   await notifyTeam(
     `New church registration ${registrationNo}`,
-    `${v.churchName} registered for ${churchNeeds[v.need]}.\n\nContact: ${v.contactName}\nMobile: ${v.phone}${v.email ? `\nEmail: ${v.email}` : ""}\nPlace: ${v.district}, ${v.state} ${v.pincode}\n\n${siteUrl()}/admin/churches/${row.id}`,
+    `${v.churchName} registered for ${churchNeeds[v.need]}.\n\nFather: ${v.fatherName}\nBishop House: ${v.bishopHouse}${v.feeHelp ? "\nAsked for help with the registration fee" : ""}\nContact: ${v.contactName}\nMobile: ${v.phone}${v.email ? `\nEmail: ${v.email}` : ""}\nPlace: ${v.district}, ${v.state} ${v.pincode}\n\n${siteUrl()}/admin/churches/${row.id}`,
   );
   if (v.email) {
     await sendMail({
       to: v.email,
       subject: `Church registration received: ${registrationNo}`,
-      text: `Hello ${v.contactName},\n\nWe have the registration of ${v.churchName} for ${churchNeeds[v.need]}. Your registration number is ${registrationNo}.\n\nOur team will contact you within ${REPLY_DAYS} days. Check the current stage any time: ${siteUrl()}/track`,
+      text: `Hello ${v.contactName},\n\nWe have the registration of ${v.churchName} for ${churchNeeds[v.need]}. Your registration number is ${registrationNo}.\n\nOur team will contact you within ${REPLY_DAYS} days. The registration fee is ${CHURCH_FEE_TEXT}.${v.feeHelp ? " We have noted that you need help with the fee." : ""} Check the current stage any time: ${siteUrl()}/track`,
+    });
+  }
+  return { ok: true, message: registrationNo };
+}
+
+/* ---------------------------- employees, employers, directors and Group 4S */
+
+export async function submitPerson(_prev: FormState, form: FormData): Promise<FormState> {
+  const raw = formToObject(form);
+  const values = { ...raw, declaration: undefined };
+  const block = await limited("person");
+  if (block) return { ...block, values };
+
+  const isEmployee = raw.role === "employee";
+  const parsed = isEmployee ? employeeSchema.safeParse(raw) : personSchema.safeParse(raw);
+  const errors = parsed.success ? {} : zodErrors(parsed.error);
+
+  // Only employees send documents.
+  const files = isEmployee
+    ? ([
+        ["cv", "cv", "Upload your CV."],
+        ["biodata", "biodata", "Upload your biodata."],
+        ["wardCertificate", "ward_certificate", "Upload the document attested by your ward member."],
+      ] as const).map(([field, kind, missing]) => ({ field, kind, missing, file: form.get(field) }))
+    : [];
+  for (const f of files) {
+    if (!isFile(f.file)) errors[f.field] = f.missing;
+    else if (tooBig(f.file)) errors[f.field] = `This file is larger than ${MAX_UPLOAD_MB} MB.`;
+  }
+  if (!parsed.success || Object.keys(errors).length) {
+    return { message: "Please check the highlighted fields.", errors, values };
+  }
+  const { declaration, ...v } = parsed.data;
+  void declaration; // Checked above; not stored.
+  const role = personRoles[v.role];
+
+  const existing = await db.query.personRegistrations.findFirst({
+    where: and(eq(personRegistrations.phone, v.phone), eq(personRegistrations.role, v.role), inArray(personRegistrations.status, [...OPEN])),
+    columns: { registrationNo: true },
+  });
+  if (existing) {
+    return { message: `This mobile number is already registered as ${role} (${existing.registrationNo}). Call ${site.phone} if you need to change anything.`, values };
+  }
+
+  const registrationNo = await nextNumber(personPrefixes[v.role]);
+  const [row] = await db.insert(personRegistrations).values({ registrationNo, ...v }).returning({ id: personRegistrations.id });
+
+  let field = "";
+  const saved: string[] = [];
+  try {
+    for (const f of files) {
+      field = f.field;
+      const doc = await saveUpload(f.file as File, { kind: f.kind, personId: row.id, uploadedBy: null });
+      saved.push(doc.storageKey);
+    }
+  } catch (err) {
+    // Remove any file already saved, then the row and its file records.
+    await Promise.allSettled(saved.map((key) => storage().remove(key)));
+    await db.delete(personRegistrations).where(eq(personRegistrations.id, row.id));
+    if (err instanceof UploadError) return { message: "Please check the highlighted fields.", errors: { [field]: err.message }, values };
+    throw err;
+  }
+
+  await notifyTeam(
+    `New registration ${registrationNo}: ${role}`,
+    `${v.name} registered as ${role}.\n\nMobile: ${v.phone}${v.email ? `\nEmail: ${v.email}` : ""}\nPlace: ${v.district}, ${v.state} ${v.pincode}${v.feeHelp ? "\nAsked for help with the registration fee" : ""}\n\n${siteUrl()}/admin/people/${row.id}`,
+  );
+  if (v.email) {
+    await sendMail({
+      to: v.email,
+      subject: `Registration received: ${registrationNo}`,
+      text: `Hello ${v.name},\n\nWe have your registration as ${role}. Your registration number is ${registrationNo}.\n\nOur team will contact you within ${REPLY_DAYS} days. Check the current stage any time: ${siteUrl()}/track`,
     });
   }
   return { ok: true, message: registrationNo };

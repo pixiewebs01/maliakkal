@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/portal";
 
 type Doc = { id: string; kind: string; label: string | null; originalName: string; mimeType: string; size: number; createdAt: Date };
 
-/** The detail page body shared by Advisory Board, BPL family and church registrations. */
+/** The detail page body shared by Advisory Board, BPL family, church and people registrations. */
 export function RequestDetail({
   kind,
   id,
@@ -23,7 +23,7 @@ export function RequestDetail({
   docs,
   aside,
 }: {
-  kind: "advisor" | "bpl" | "church";
+  kind: "advisor" | "bpl" | "church" | "person";
   id: string;
   status: string;
   adminNote: string | null;
@@ -38,7 +38,7 @@ export function RequestDetail({
   docs?: Doc[];
   aside?: ReactNode;
 }) {
-  const what = { advisor: "Advisory Board registration", bpl: "BPL family registration", church: "church registration" }[kind];
+  const what = { advisor: "Advisory Board registration", bpl: "BPL family registration", church: "church registration", person: "registration" }[kind];
   const waText = encodeURIComponent(`Hello ${name}, this is Maliakkal Groups about your ${what} ${registrationNo}.`);
   const btn = "inline-flex items-center gap-2 rounded-full bg-forest px-4 py-2 font-semibold text-paper hover:bg-leaf";
   return (

@@ -15,6 +15,10 @@ const numbers: [string, string][] = [
   ["MG-ADV", "Advisory Board registration"],
   ["MG-BPL", "BPL family registration"],
   ["MG-CHR", "Church registration"],
+  ["MG-EMP", "Employee registration"],
+  ["MG-INV", "Employer (Investor) registration"],
+  ["MG-DIR", "Director registration"],
+  ["MG-GRP", "Group 4S registration"],
   ["MG-CMP", "Complaint"],
 ];
 

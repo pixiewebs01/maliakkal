@@ -122,6 +122,8 @@ export const documentKinds = {
   other: "Other document",
   bpl_proof: "Proof of BPL status",
   id_proof: "ID proof",
+  cv: "CV",
+  ward_certificate: "Document attested by the ward member",
 } as const;
 export type DocumentKind = keyof typeof documentKinds;
 
@@ -157,6 +159,10 @@ export const ADVISORY_FEE = "₹2,024";
 export const ADVISORY_FEE_NOTE = "(Except Taxes)";
 /** The same fee inside a sentence, with its note. */
 export const ADVISORY_FEE_TEXT = `${ADVISORY_FEE} ${ADVISORY_FEE_NOTE}`;
+
+/** Church registration fee, confirmed by the client. */
+export const CHURCH_FEE = "₹2,024";
+export const CHURCH_FEE_TEXT = `${CHURCH_FEE} ${ADVISORY_FEE_NOTE}`;
 
 export const advisorCategories = {
   legal: "Legal",
@@ -195,7 +201,19 @@ export const churchNeeds = {
 } as const;
 export type ChurchNeed = keyof typeof churchNeeds;
 
-/** Status of an Advisory Board, BPL family or church registration. */
+/** Who registers on the employee, employer, director and Group 4S form. */
+export const personRoles = {
+  employee: "Employee (Worker)",
+  employer: "Employer (Investor)",
+  director: "Director",
+  group4s: "Group 4S (Ex-Military Teams)",
+} as const;
+export type PersonRole = keyof typeof personRoles;
+
+/** The letters in each registration number, for example MG-EMP-2026-00001. */
+export const personPrefixes = { employee: "EMP", employer: "INV", director: "DIR", group4s: "GRP" } as const satisfies Record<PersonRole, string>;
+
+/** Status of an Advisory Board, BPL family, church or people registration. */
 export const requestStatuses: Record<string, { label: string; tone: Tone }> = {
   submitted: { label: "New", tone: "info" },
   under_review: { label: "Under review", tone: "info" },

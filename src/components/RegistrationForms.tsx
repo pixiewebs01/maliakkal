@@ -3,9 +3,9 @@
 import { useActionState, useState, useSyncExternalStore, startTransition, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import { submitAdvisor, submitBpl, submitChurch } from "@/lib/actions/registrations";
-import { FieldError, FormMessage, SelectField, SubmitButton, TextArea, TextField, inputClass } from "@/components/forms";
-import { ADVISORY_FEE_TEXT, MAX_UPLOAD_MB, REPLY_DAYS, advisorCategories, advisorDivisions, bplProofs, churchNeeds } from "@/lib/portal";
+import { submitAdvisor, submitBpl, submitChurch, submitPerson } from "@/lib/actions/registrations";
+import { ChoiceGroup, FieldError, FormMessage, SelectField, SubmitButton, TextArea, TextField, inputClass } from "@/components/forms";
+import { ADVISORY_FEE_TEXT, CHURCH_FEE_TEXT, MAX_UPLOAD_MB, REPLY_DAYS, advisorCategories, advisorDivisions, bplProofs, churchNeeds, personRoles } from "@/lib/portal";
 import type { FormState } from "@/lib/validation";
 
 const fileClass = `${inputClass} file:mr-4 file:rounded-full file:border-0 file:bg-forest file:px-4 file:py-2 file:font-semibold file:text-paper`;
@@ -234,7 +234,8 @@ export function ChurchForm() {
   if (state?.ok && state.message) {
     return (
       <Done title="Church registered" number={state.message}>
-        Our team will contact you within {REPLY_DAYS} days about power and water for your church.
+        Our team will contact you within {REPLY_DAYS} days about power and water for your church, and
+        about the registration fee of {CHURCH_FEE_TEXT}.
       </Done>
     );
   }
@@ -244,6 +245,10 @@ export function ChurchForm() {
       <section className={box}>
         <h2 className="display text-3xl text-forest">Your church</h2>
         <TextField name="churchName" label="Name of the church" autoComplete="organization" defaultValue={v.churchName} error={e.churchName} />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField name="fatherName" label="Name of the Father" defaultValue={v.fatherName} error={e.fatherName} />
+          <TextField name="bishopHouse" label="Under which Bishop House?" defaultValue={v.bishopHouse} error={e.bishopHouse} />
+        </div>
         <SelectField name="need" label="What does your church need?" options={Object.entries(churchNeeds)} defaultValue={v.need} error={e.need} />
         <TextArea name="address" label="Address of the church" hint="Street, and village or town." rows={2} autoComplete="street-address" defaultValue={v.address} error={e.address} />
         <div className="grid gap-5 sm:grid-cols-3">
@@ -263,8 +268,96 @@ export function ChurchForm() {
         <TextArea name="notes" label="Anything we should know" optional rows={3} defaultValue={v.notes} error={e.notes} />
       </section>
 
+      <section className={box}>
+        <h2 className="display text-3xl text-forest">Registration fee: {CHURCH_FEE_TEXT}</h2>
+        <Agree name="feeHelp">Paying the fee is difficult for us. We would like to request help.</Agree>
+      </section>
+
       <FormMessage state={state} />
       <SubmitButton pendingText="Sending…" className="w-full sm:w-auto">Register the church</SubmitButton>
+    </form>
+  );
+}
+
+/* ---------------------------- employees, employers, directors and Group 4S */
+
+const docTypes = "application/pdf,image/jpeg,image/png,image/webp";
+
+export function PersonForm() {
+  const { state, action, onSubmit, v, e } = useForm(submitPerson);
+  const [role, setRole] = useState("");
+
+  if (state?.ok && state.message) {
+    return (
+      <Done title="Registration sent" number={state.message}>
+        Our team will contact you within {REPLY_DAYS} days.
+      </Done>
+    );
+  }
+
+  return (
+    <form action={action} onSubmit={onSubmit} noValidate className="space-y-6">
+      <section className={box}>
+        <ChoiceGroup name="role" label="I am registering as" options={Object.entries(personRoles)} onChange={setRole} error={e.role} />
+      </section>
+
+      <section className={box}>
+        <h2 className="display text-3xl text-forest">Personal information</h2>
+        <TextField name="name" label="Full name" autoComplete="name" defaultValue={v.name} error={e.name} />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField name="phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91" defaultValue={v.phone} error={e.phone} />
+          <TextField name="email" label="Email" type="email" autoComplete="email" optional defaultValue={v.email} error={e.email} />
+        </div>
+        {role === "employee" ? (
+          <TextField name="dateOfBirth" label="Date of birth" type="date" autoComplete="bday" className="sm:max-w-[16rem]" defaultValue={v.dateOfBirth} error={e.dateOfBirth} />
+        ) : null}
+        <TextArea name="address" label="Address" hint="House name or number, street, and village or town." rows={2} autoComplete="street-address" defaultValue={v.address} error={e.address} />
+        <div className="grid gap-5 sm:grid-cols-3">
+          <TextField name="district" label="District" defaultValue={v.district} error={e.district} />
+          <TextField name="state" label="State" autoComplete="address-level1" defaultValue={v.state ?? "Kerala"} error={e.state} />
+          <TextField name="pincode" label="PIN code" inputMode="numeric" autoComplete="postal-code" maxLength={6} defaultValue={v.pincode} error={e.pincode} />
+        </div>
+      </section>
+
+      {role === "employee" ? (
+        <>
+          <section className={box}>
+            <h2 className="display text-3xl text-forest">Position and profile</h2>
+            <TextField name="designation" label="Position (designation)" defaultValue={v.designation} error={e.designation} />
+            <TextArea name="profile" label="Profile" hint="A few lines about you and your work." rows={4} defaultValue={v.profile} error={e.profile} />
+          </section>
+
+          <section className={box}>
+            <h2 className="display text-3xl text-forest">Documents</h2>
+            <FileField name="cv" label="CV" hint={`PDF, JPG or PNG, up to ${MAX_UPLOAD_MB} MB.`} accept={docTypes} error={e.cv} />
+            <FileField name="biodata" label="Biodata" hint={`PDF, JPG or PNG, up to ${MAX_UPLOAD_MB} MB.`} accept={docTypes} error={e.biodata} />
+            <FileField name="wardCertificate" label="Document attested by your ward member" hint="A photo or scan with your ward member's signature. PDF, JPG or PNG." accept={docTypes} error={e.wardCertificate} />
+          </section>
+
+          <section className={box}>
+            <h2 className="display text-3xl text-forest">Two references</h2>
+            <p className="text-stone">People we can call about you, or in an emergency. Please ask them before you give their number.</p>
+            {(["1", "2"] as const).map((n) => (
+              <fieldset key={n} className="grid gap-5 sm:grid-cols-3">
+                <legend className="mb-3 font-semibold text-leaf">Reference {n}</legend>
+                <TextField name={`ref${n}Name`} label="Full name" defaultValue={v[`ref${n}Name`]} error={e[`ref${n}Name`]} />
+                <TextField name={`ref${n}Phone`} label="Mobile number" type="tel" inputMode="tel" placeholder="+91" defaultValue={v[`ref${n}Phone`]} error={e[`ref${n}Phone`]} />
+                <TextField name={`ref${n}Relation`} label="Relationship" optional defaultValue={v[`ref${n}Relation`]} error={e[`ref${n}Relation`]} />
+              </fieldset>
+            ))}
+          </section>
+        </>
+      ) : null}
+
+      <section className={box}>
+        <h2 className="display text-3xl text-forest">Before you send</h2>
+        <TextArea name="notes" label="Anything we should know" optional rows={3} defaultValue={v.notes} error={e.notes} />
+        <Agree name="feeHelp">If there is a registration fee, paying it is difficult for me. I would like to request help.</Agree>
+        <Agree name="declaration" error={e.declaration}>I confirm that these details are true.</Agree>
+      </section>
+
+      <FormMessage state={state} />
+      <SubmitButton pendingText="Sending…" className="w-full sm:w-auto">Send registration</SubmitButton>
     </form>
   );
 }

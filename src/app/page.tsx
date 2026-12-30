@@ -498,8 +498,8 @@ export default function Home() {
             </p>
             <ol data-reveal-stagger className="mt-10 space-y-6">
               {[
-                ["Choose how to take part", "Tender registration, the Advisory Board, a BPL family, a church, or share investment."],
-                ["Pay the Fee for Tenders", "₹2,024 (Except Transport and Taxes) + 18% GST for each tender you apply for, paid online. The Advisory Board has its own fee: ₹2,024 (Except Taxes), after we confirm."],
+                ["Choose how to take part", "Tender registration, the Advisory Board, a BPL family, a church, an employee, employer, director or Group 4S, or share investment."],
+                ["Pay the Fee for Tenders", "₹2,024 (Except Transport and Taxes) + 18% GST for each tender you apply for, paid online. The Advisory Board has its own fee: ₹2,024 (Except Taxes), after we confirm. Church registration is ₹2,024 (Except Taxes)."],
               ].map(([t, d], i) => (
                 <li key={t} className="flex gap-5">
                   <span className="display grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lime text-2xl text-forest">{i + 1}</span>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalContact, LegalPage, legalLink } from "@/components/LegalPage";
 import { foodRange, site } from "@/lib/site";
-import { ADVISORY_FEE, APPLICATION_FEE, formatPaise } from "@/lib/portal";
+import { ADVISORY_FEE, APPLICATION_FEE, CHURCH_FEE, formatPaise } from "@/lib/portal";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -115,6 +115,7 @@ export default function PricingPage() {
             <PriceTable
               rows={[
                 ["Trust Advisory Board registration, paid on enrolment (Except Taxes)", ADVISORY_FEE],
+                ["Church registration for Power and Water (Except Taxes)", CHURCH_FEE],
                 ["BPL family registration", "No charge"],
                 ["Vendor registration on the tender portal", "No charge"],
               ]}

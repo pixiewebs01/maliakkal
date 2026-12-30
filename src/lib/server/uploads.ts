@@ -41,6 +41,7 @@ export async function saveUpload(
     tenderId?: string | null;
     advisorId?: string | null;
     bplId?: string | null;
+    personId?: string | null;
     /** The signed-in user who uploaded it; null for public registration forms. */
     uploadedBy: string | null;
     label?: string | null;
@@ -59,7 +60,9 @@ export async function saveUpload(
       ? `advisors/${meta.advisorId}`
       : meta.bplId
         ? `bpl/${meta.bplId}`
-        : `users/${meta.userId}`;
+        : meta.personId
+          ? `people/${meta.personId}`
+          : `users/${meta.userId}`;
   const key = `${owner}/${randomUUID()}.${type.ext}`;
   await storage().put(key, buf, type.mime);
 
@@ -73,6 +76,7 @@ export async function saveUpload(
       tenderId: meta.tenderId ?? null,
       advisorId: meta.advisorId ?? null,
       bplId: meta.bplId ?? null,
+      personId: meta.personId ?? null,
       label: meta.label?.slice(0, 120) || null,
       originalName,
       storageKey: key,

@@ -98,6 +98,9 @@ export const documentKindEnum = pgEnum("document_kind", [
   // BPL family registration: ration card or other proof of BPL status, and an ID proof.
   "bpl_proof",
   "id_proof",
+  // Employee registration.
+  "cv",
+  "ward_certificate",
 ]);
 
 /** Advisory Board and BPL family registrations: sent in by the public, then reviewed by an admin. */
@@ -117,9 +120,11 @@ export const advisorCategoryEnum = pgEnum("advisor_category", [
   "other",
 ]);
 
-/** How a family shows it is below the poverty line. */
+export const personRoleEnum = pgEnum("person_role", ["employee", "employer", "director", "group4s"]);
+
 export const churchNeedEnum = pgEnum("church_need", ["power", "water", "both"]);
 
+/** How a family shows it is below the poverty line. */
 export const bplProofEnum = pgEnum("bpl_proof", ["ration_card_aay", "ration_card_phh", "bpl_certificate", "income_certificate", "other"]);
 
 export const activityTypeEnum = pgEnum("activity_type", ["status_change", "contact", "note", "email"]);
@@ -425,6 +430,9 @@ export const churchRegistrations = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     registrationNo: text("registration_no").notNull().unique(),
     churchName: text("church_name").notNull(),
+    /** The Father of the church, and the Bishop House it is under. Empty on registrations made before these were asked. */
+    fatherName: text("father_name"),
+    bishopHouse: text("bishop_house"),
     contactName: text("contact_name").notNull(),
     phone: text("phone").notNull(),
     email: text("email"),
@@ -433,6 +441,8 @@ export const churchRegistrations = pgTable(
     state: text("state").notNull(),
     pincode: text("pincode").notNull(),
     need: churchNeedEnum("need").notNull(),
+    /** They asked for help with the registration fee. */
+    feeHelp: boolean("fee_help").notNull().default(false),
     notes: text("notes"),
     status: requestStatusEnum("status").notNull().default("submitted"),
     adminNote: text("admin_note"),
@@ -442,6 +452,42 @@ export const churchRegistrations = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [index("church_registrations_status_idx").on(t.status, t.createdAt), index("church_registrations_phone_idx").on(t.phone)],
+);
+
+/** Registration of an employee, employer (investor), director or Group 4S member. No account needed. */
+export const personRegistrations = pgTable(
+  "person_registrations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    registrationNo: text("registration_no").notNull().unique(),
+    role: personRoleEnum("role").notNull(),
+    name: text("name").notNull(),
+    phone: text("phone").notNull(),
+    email: text("email"),
+    address: text("address").notNull(),
+    district: text("district").notNull(),
+    state: text("state").notNull(),
+    pincode: text("pincode").notNull(),
+    /** From here to the second reference: employees only. */
+    dateOfBirth: text("date_of_birth"),
+    designation: text("designation"),
+    profile: text("profile"),
+    ref1Name: text("ref1_name"),
+    ref1Phone: text("ref1_phone"),
+    ref1Relation: text("ref1_relation"),
+    ref2Name: text("ref2_name"),
+    ref2Phone: text("ref2_phone"),
+    ref2Relation: text("ref2_relation"),
+    feeHelp: boolean("fee_help").notNull().default(false),
+    notes: text("notes"),
+    status: requestStatusEnum("status").notNull().default("submitted"),
+    adminNote: text("admin_note"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("person_registrations_status_idx").on(t.status, t.createdAt), index("person_registrations_phone_idx").on(t.phone)],
 );
 
 /** Complaint Cell: complaints from customers, vendors and anyone else. No account needed. */
@@ -480,6 +526,7 @@ export const documents = pgTable(
     tenderId: uuid("tender_id").references(() => tenders.id, { onDelete: "cascade" }),
     advisorId: uuid("advisor_id").references(() => advisorRegistrations.id, { onDelete: "cascade" }),
     bplId: uuid("bpl_id").references(() => bplRegistrations.id, { onDelete: "cascade" }),
+    personId: uuid("person_id").references(() => personRegistrations.id, { onDelete: "cascade" }),
     kind: documentKindEnum("kind").notNull(),
     label: text("label"),
     originalName: text("original_name").notNull(),
@@ -495,6 +542,7 @@ export const documents = pgTable(
     index("documents_application_idx").on(t.applicationId),
     index("documents_advisor_idx").on(t.advisorId),
     index("documents_bpl_idx").on(t.bplId),
+    index("documents_person_idx").on(t.personId),
   ],
 );
 
@@ -566,10 +614,15 @@ export const bplRegistrationsRelations = relations(bplRegistrations, ({ many }) 
   documents: many(documents),
 }));
 
+export const personRegistrationsRelations = relations(personRegistrations, ({ many }) => ({
+  documents: many(documents),
+}));
+
 export const documentsRelations = relations(documents, ({ one }) => ({
   user: one(users, { fields: [documents.userId], references: [users.id] }),
   advisor: one(advisorRegistrations, { fields: [documents.advisorId], references: [advisorRegistrations.id] }),
   bpl: one(bplRegistrations, { fields: [documents.bplId], references: [bplRegistrations.id] }),
+  person: one(personRegistrations, { fields: [documents.personId], references: [personRegistrations.id] }),
   tender: one(tenders, { fields: [documents.tenderId], references: [tenders.id] }),
   application: one(applications, { fields: [documents.applicationId], references: [applications.id] }),
 }));
