@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/portal";
 
 type Doc = { id: string; kind: string; label: string | null; originalName: string; mimeType: string; size: number; createdAt: Date };
 
-/** The detail page body shared by Advisory Board, BPL family, church and people registrations. */
+/** The detail page body shared by Advisory Board, BPL family, church, people and agricultural water registrations. */
 export function RequestDetail({
   kind,
   id,
@@ -23,7 +23,7 @@ export function RequestDetail({
   docs,
   aside,
 }: {
-  kind: "advisor" | "bpl" | "church" | "person";
+  kind: "advisor" | "bpl" | "church" | "person" | "agriwater";
   id: string;
   status: string;
   adminNote: string | null;
@@ -38,7 +38,7 @@ export function RequestDetail({
   docs?: Doc[];
   aside?: ReactNode;
 }) {
-  const what = { advisor: "Advisory Board registration", bpl: "BPL family registration", church: "church registration", person: "registration" }[kind];
+  const what = { advisor: "Advisory Board registration", bpl: "BPL family registration", church: "church registration", person: "registration", agriwater: "request for agricultural water" }[kind];
   const waText = encodeURIComponent(`Hello ${name}, this is Maliakkal Groups about your ${what} ${registrationNo}.`);
   const btn = "inline-flex items-center gap-2 rounded-full bg-forest px-4 py-2 font-semibold text-paper hover:bg-leaf";
   return (

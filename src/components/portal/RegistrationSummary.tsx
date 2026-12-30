@@ -1,5 +1,5 @@
 import type { Profile, Referee } from "@/db/schema";
-import { applicantTypes, contactChannels, formatDate, productCategories, type ApplicantType } from "@/lib/portal";
+import { applicantTypes, contactChannels, formatDate, meetingModes, produceTypes, productCategories, supportNeeds, type ApplicantType } from "@/lib/portal";
 
 type Row = [string, string | number | null | undefined];
 
@@ -76,7 +76,11 @@ export function RegistrationSummary({ profile: p, referees }: { profile: Profile
           ["Experience", p.experienceDetails],
           ["Annual turnover", p.annualTurnover],
           ["Products", p.productCategories.map((c) => productCategories[c]).join(", ")],
+          ["Farm produce", p.produceTypes.map((k) => produceTypes[k as keyof typeof produceTypes]).join(", ")],
           ["Product details", p.productDetails],
+          ["Needs from us", p.supportNeeds.map((k) => supportNeeds[k as keyof typeof supportNeeds]).join(", ")],
+          ["Meeting", p.meetingMode ? meetingModes[p.meetingMode as keyof typeof meetingModes] : null],
+          ["Agreed to pay the visit costs", p.meetingMode === "in_person" ? yn(p.inviteAccepted) : null],
           ["Can furnish EMD or BG", yn(p.canFurnishEmdBg)],
           ["Accepts PO with 100% inland LC", yn(p.acceptsInlandLc)],
         ]}

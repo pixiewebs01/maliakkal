@@ -7,6 +7,7 @@ import { Faq } from "@/components/Faq";
 import { KisanKiJawan } from "@/components/KisanKiJawan";
 import { TenderTracks } from "@/components/TenderTracks";
 import { PackGallery } from "@/components/PackGallery";
+import { ChurchMeaning } from "@/components/ChurchMeaning";
 import { ProjectTeam } from "@/components/ProjectTeam";
 import { FarmPhotos } from "@/components/FarmPhotos";
 import { greenFpo } from "@/components/Fpo";
@@ -107,6 +108,7 @@ const pageGuide: [string, string][] = [
   ["about", "About Us"],
   ["buy", "Buy Food & Foods"],
   ["divisions", "Our five divisions"],
+  ["church", "Church"],
   ["team", "Who runs the projects"],
   ["work-with-us", "Advisory Board & BPL family"],
   ["questions", "Questions people ask"],
@@ -471,6 +473,8 @@ export default function Home() {
           ))}
         </ul>
       </section>
+
+      <ChurchMeaning />
 
       {/* Who runs the projects */}
       <section id="team" className="scroll-mt-20 bg-forest text-paper">

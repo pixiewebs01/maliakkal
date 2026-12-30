@@ -2,20 +2,20 @@
 
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { advisorRegistrations, bplRegistrations, churchRegistrations, personRegistrations } from "@/db/schema";
+import { advisorRegistrations, agriWaterRequests, bplRegistrations, churchRegistrations, personRegistrations } from "@/db/schema";
 import { sendMail, siteUrl } from "@/lib/server/mail";
 import { nextNumber } from "@/lib/server/numbers";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { clientInfo } from "@/lib/server/session";
 import { storage } from "@/lib/server/storage";
 import { UploadError, isFile, saveUpload } from "@/lib/server/uploads";
-import { ADVISORY_FEE_TEXT, CHURCH_FEE_TEXT, MAX_UPLOAD_MB, REPLY_DAYS, advisorCategories, bplProofs, churchNeeds, personPrefixes, personRoles } from "@/lib/portal";
+import { ADVISORY_FEE_TEXT, CHURCH_FEE_TEXT, MAX_UPLOAD_MB, REPLY_DAYS, advisorCategories, agriWaterApplicants, bplProofs, churchNeeds, personPrefixes, personRoles } from "@/lib/portal";
 import { site } from "@/lib/site";
-import { advisorSchema, bplSchema, churchSchema, employeeSchema, formToObject, personSchema, zodErrors, type FormState } from "@/lib/validation";
+import { advisorSchema, agriWaterSchema, bplSchema, churchSchema, employeeSchema, formToObject, personSchema, zodErrors, type FormState } from "@/lib/validation";
 
 /*
  * Public registration forms: the Trust Advisory Board, BPL families, churches,
- * and employees, employers, directors and Group 4S.
+ * water for agriculture, and employees, employers, directors and Group 4S.
  * No account is needed. Each registration gets a number, the files go to private
  * storage, and the team is emailed.
  */
@@ -207,6 +207,46 @@ export async function submitChurch(_prev: FormState, form: FormData): Promise<Fo
       to: v.email,
       subject: `Church registration received: ${registrationNo}`,
       text: `Hello ${v.contactName},\n\nWe have the registration of ${v.churchName} for ${churchNeeds[v.need]}. Your registration number is ${registrationNo}.\n\nOur team will contact you within ${REPLY_DAYS} days. The registration fee is ${CHURCH_FEE_TEXT}.${v.feeHelp ? " We have noted that you need help with the fee." : ""} Check the current stage any time: ${siteUrl()}/track`,
+    });
+  }
+  return { ok: true, message: registrationNo };
+}
+
+/* --------------------------------------------------- water for agriculture */
+
+export async function submitAgriWater(_prev: FormState, form: FormData): Promise<FormState> {
+  const values = formToObject(form);
+  const block = await limited("agriwater");
+  if (block) return { ...block, values };
+
+  const parsed = agriWaterSchema.safeParse(values);
+  if (!parsed.success) return { message: "Please check the highlighted fields.", errors: zodErrors(parsed.error), values };
+  const v = parsed.data;
+
+  const existing = await db.query.agriWaterRequests.findFirst({
+    where: and(eq(agriWaterRequests.phone, v.phone), inArray(agriWaterRequests.status, [...OPEN])),
+    columns: { registrationNo: true },
+  });
+  if (existing) {
+    return { message: `Water for agriculture is already asked for with this mobile number (${existing.registrationNo}). Call ${site.phone} if you need to change anything.`, values };
+  }
+
+  const registrationNo = await nextNumber("AGW");
+  const fpoName = v.applicant === "fpo" ? (v.fpoName ?? null) : null;
+  const [row] = await db
+    .insert(agriWaterRequests)
+    .values({ registrationNo, ...v, fpoName, email: v.email ?? null })
+    .returning({ id: agriWaterRequests.id });
+
+  await notifyTeam(
+    `New request for agricultural water ${registrationNo}`,
+    `${fpoName ?? v.contactName} asked for water for agriculture.\n\nFrom: ${agriWaterApplicants[v.applicant]}\nContact: ${v.contactName}\nMobile: ${v.phone}${v.email ? `\nEmail: ${v.email}` : ""}\nPlace: ${v.district}, ${v.state} ${v.pincode}\n\nWater needed: ${v.requirement}\n\n${siteUrl()}/admin/agricultural-water/${row.id}`,
+  );
+  if (v.email) {
+    await sendMail({
+      to: v.email,
+      subject: `Request for agricultural water received: ${registrationNo}`,
+      text: `Hello ${v.contactName},\n\nWe have your request for water for agriculture. Your registration number is ${registrationNo}.\n\nOur team will contact you within ${REPLY_DAYS} days. Check the current stage any time: ${siteUrl()}/track`,
     });
   }
   return { ok: true, message: registrationNo };

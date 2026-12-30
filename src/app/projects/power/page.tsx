@@ -4,6 +4,7 @@ import { ChartLine, HandCoins, HeartHandshake } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { ButtonLink } from "@/components/Button";
 import { ChurchRegister } from "@/components/ChurchRegister";
+import { OnlyThroughFpo } from "@/components/FpoNotices";
 import { eGenerator, site, waLink } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -27,6 +28,7 @@ export default function PowerPage() {
       </PageHero>
 
       <section className="container-x pb-20 md:pb-28">
+        <OnlyThroughFpo className="mb-6" />
         <div className="grid gap-6 lg:grid-cols-3">
           <article id="shares" className="scroll-mt-28 flex flex-col rounded-[2rem] bg-forest p-7 text-paper md:p-9">
             <HandCoins className="h-8 w-8 text-lime" aria-hidden />

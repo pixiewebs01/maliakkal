@@ -122,6 +122,7 @@ export const advisorCategoryEnum = pgEnum("advisor_category", [
 
 export const personRoleEnum = pgEnum("person_role", ["employee", "employer", "director", "group4s"]);
 
+export const agriWaterApplicantEnum = pgEnum("agri_water_applicant", ["farmer", "fpo"]);
 export const churchNeedEnum = pgEnum("church_need", ["power", "water", "both"]);
 
 /** How a family shows it is below the poverty line. */
@@ -233,6 +234,12 @@ export const profiles = pgTable(
     // What they supply, and how they work
     productCategories: productCategoryEnum("product_categories").array().notNull().default(sql`'{}'::product_category[]`),
     productDetails: text("product_details"),
+    /** Keys of produceTypes and supportNeeds in src/lib/portal.ts. */
+    produceTypes: text("produce_types").array().notNull().default(sql`'{}'::text[]`),
+    supportNeeds: text("support_needs").array().notNull().default(sql`'{}'::text[]`),
+    /** online or in_person. For in_person, inviteAccepted is their written agreement to pay the visit costs. */
+    meetingMode: text("meeting_mode"),
+    inviteAccepted: boolean("invite_accepted").notNull().default(false),
     canFurnishEmdBg: boolean("can_furnish_emd_bg"),
     acceptsInlandLc: boolean("accepts_inland_lc"),
     annualTurnover: text("annual_turnover"),
@@ -452,6 +459,33 @@ export const churchRegistrations = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [index("church_registrations_status_idx").on(t.status, t.createdAt), index("church_registrations_phone_idx").on(t.phone)],
+);
+
+/** A farmer or FPO asking for water for agriculture. No account needed. */
+export const agriWaterRequests = pgTable(
+  "agri_water_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    registrationNo: text("registration_no").notNull().unique(),
+    applicant: agriWaterApplicantEnum("applicant").notNull(),
+    fpoName: text("fpo_name"),
+    contactName: text("contact_name").notNull(),
+    phone: text("phone").notNull(),
+    email: text("email"),
+    address: text("address").notNull(),
+    district: text("district").notNull(),
+    state: text("state").notNull(),
+    pincode: text("pincode").notNull(),
+    /** How much water they need, and for what, in their own words. */
+    requirement: text("requirement").notNull(),
+    status: requestStatusEnum("status").notNull().default("submitted"),
+    adminNote: text("admin_note"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("agri_water_requests_status_idx").on(t.status, t.createdAt), index("agri_water_requests_phone_idx").on(t.phone)],
 );
 
 /** Registration of an employee, employer (investor), director or Group 4S member. No account needed. */

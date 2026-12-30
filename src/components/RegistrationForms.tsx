@@ -3,9 +3,9 @@
 import { useActionState, useState, useSyncExternalStore, startTransition, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import { submitAdvisor, submitBpl, submitChurch, submitPerson } from "@/lib/actions/registrations";
+import { submitAdvisor, submitAgriWater, submitBpl, submitChurch, submitPerson } from "@/lib/actions/registrations";
 import { ChoiceGroup, FieldError, FormMessage, SelectField, SubmitButton, TextArea, TextField, inputClass } from "@/components/forms";
-import { ADVISORY_FEE_TEXT, CHURCH_FEE_TEXT, MAX_UPLOAD_MB, REPLY_DAYS, advisorCategories, advisorDivisions, bplProofs, churchNeeds, personRoles } from "@/lib/portal";
+import { ADVISORY_FEE_TEXT, CHURCH_FEE_TEXT, MAX_UPLOAD_MB, REPLY_DAYS, advisorCategories, advisorDivisions, agriWaterApplicants, bplProofs, churchNeeds, personRoles } from "@/lib/portal";
 import type { FormState } from "@/lib/validation";
 
 const fileClass = `${inputClass} file:mr-4 file:rounded-full file:border-0 file:bg-forest file:px-4 file:py-2 file:font-semibold file:text-paper`;
@@ -275,6 +275,52 @@ export function ChurchForm() {
 
       <FormMessage state={state} />
       <SubmitButton pendingText="Sending…" className="w-full sm:w-auto">Register the church</SubmitButton>
+    </form>
+  );
+}
+
+/* --------------------------------------------------- water for agriculture */
+
+export function AgriWaterForm() {
+  const { state, action, onSubmit, v, e } = useForm(submitAgriWater);
+  const [applicant, setApplicant] = useState("");
+
+  if (state?.ok && state.message) {
+    return (
+      <Done title="Request sent" number={state.message}>
+        Our team will contact you within {REPLY_DAYS} days about water for agriculture.
+      </Done>
+    );
+  }
+
+  return (
+    <form action={action} onSubmit={onSubmit} noValidate className="space-y-6">
+      <section className={box}>
+        <h2 className="display text-3xl text-forest">Who needs the water</h2>
+        <ChoiceGroup name="applicant" label="I am asking as" options={Object.entries(agriWaterApplicants)} onChange={setApplicant} error={e.applicant} />
+        {applicant === "fpo" ? (
+          <TextField name="fpoName" label="Name of your FPO" autoComplete="organization" defaultValue={v.fpoName} error={e.fpoName} />
+        ) : null}
+        <TextField name="contactName" label="Full name" autoComplete="name" defaultValue={v.contactName} error={e.contactName} />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField name="phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91" defaultValue={v.phone} error={e.phone} />
+          <TextField name="email" label="Email" type="email" autoComplete="email" optional defaultValue={v.email} error={e.email} />
+        </div>
+      </section>
+
+      <section className={box}>
+        <h2 className="display text-3xl text-forest">Water for agriculture</h2>
+        <TextArea name="requirement" label="How much water do you need, and what for?" rows={3} defaultValue={v.requirement} error={e.requirement} />
+        <TextArea name="address" label="Where is the water needed?" hint="Street, and village or town." rows={2} autoComplete="street-address" defaultValue={v.address} error={e.address} />
+        <div className="grid gap-5 sm:grid-cols-3">
+          <TextField name="district" label="District" defaultValue={v.district} error={e.district} />
+          <TextField name="state" label="State" autoComplete="address-level1" defaultValue={v.state ?? "Kerala"} error={e.state} />
+          <TextField name="pincode" label="PIN code" inputMode="numeric" autoComplete="postal-code" maxLength={6} defaultValue={v.pincode} error={e.pincode} />
+        </div>
+      </section>
+
+      <FormMessage state={state} />
+      <SubmitButton pendingText="Sending…" className="w-full sm:w-auto">Send the request</SubmitButton>
     </form>
   );
 }

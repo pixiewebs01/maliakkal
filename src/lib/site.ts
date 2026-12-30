@@ -115,6 +115,7 @@ export const moreNav = [
   { href: "/fpos", label: "FPO (Farmer Producer Organisations)" },
   { href: "/registration-portal/bpl-family", label: "BPL Family Registration" },
   { href: "/registration-portal/church", label: "Church Registration (Power & Water)" },
+  { href: "/registration-portal/agricultural-water", label: "Water for Agriculture" },
   { href: "/registration-portal/people", label: "Employee, Employer, Director & Group 4S Registration" },
   { href: "/track", label: "Check Current Stage" },
   { href: "/complaints", label: "Complaint Cell" },
@@ -628,6 +629,14 @@ export const registrations = [
     note: "Registration fee. If paying is difficult, you can request help.",
     text: "Churches can register on this website to receive renewable power and clean drinking water for their own use.",
     href: "/registration-portal/church",
+  },
+  {
+    name: "Water for agriculture",
+    short: "Water for agriculture",
+    fee: "",
+    note: "",
+    text: "For farmers and FPO (Farmer Producer Organisations) who need water for agriculture.",
+    href: "/registration-portal/agricultural-water",
   },
   {
     name: "Employee, Employer, Director & Group 4S registration",

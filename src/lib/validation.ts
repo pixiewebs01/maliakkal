@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { advisorCategories, advisorDivisions, applicantTypes, bplProofs, churchNeeds, complaintTopics, contactChannels, personRoles, productCategories, qualifications } from "./portal";
+import { advisorCategories, advisorDivisions, agriWaterApplicants, applicantTypes, bplProofs, churchNeeds, complaintTopics, contactChannels, meetingModes, personRoles, produceTypes, productCategories, qualifications, supportNeeds } from "./portal";
 
 /** Turns FormData into a plain object. Blank fields become undefined; `multi` fields become arrays. */
 export function formToObject(form: FormData, multi: string[] = []) {
@@ -129,6 +129,10 @@ export const profileSchema = z.object({
 
   productCategories: z.array(z.enum(Object.keys(productCategories) as [keyof typeof productCategories])).max(Object.keys(productCategories).length),
   productDetails: optText(2000),
+  produceTypes: z.array(z.enum(Object.keys(produceTypes) as [keyof typeof produceTypes])).max(4),
+  supportNeeds: z.array(z.enum(Object.keys(supportNeeds) as [keyof typeof supportNeeds])).max(2),
+  meetingMode: z.enum(Object.keys(meetingModes) as [keyof typeof meetingModes]).optional(),
+  inviteAccepted: z.literal("on").optional(),
   canFurnishEmdBg: yesNo.optional(),
   acceptsInlandLc: yesNo.optional(),
   annualTurnover: optText(100),
@@ -156,7 +160,7 @@ export const profileSchema = z.object({
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 
-export const profileMultiFields = ["productCategories", "preferredContact"];
+export const profileMultiFields = ["productCategories", "preferredContact", "produceTypes", "supportNeeds"];
 
 /** What still stops a registration from being submitted, as readable sentences keyed by field. */
 export function missingForSubmit(v: ProfileInput): FieldErrors {
@@ -189,6 +193,8 @@ export function missingForSubmit(v: ProfileInput): FieldErrors {
   need("canFurnishEmdBg", "Say whether you can furnish an EMD or bank guarantee.");
   need("acceptsInlandLc", "Say whether you accept purchase orders with 100% inland LC.");
   need("preferredContact", "Choose at least one way for us to contact you.");
+  need("meetingMode", "Choose how you would like to meet us.");
+  if (v.meetingMode === "in_person") need("inviteAccepted", "Agree to these terms to invite our team, or choose an online meeting.");
   need("ref1Name", "Enter the first referee's name.");
   need("ref1Phone", "Enter the first referee's phone number.");
   need("ref2Name", "Enter the second referee's name.");
@@ -292,6 +298,22 @@ export const churchSchema = z.object({
   feeHelp: ticked,
   notes: optText(1000),
 });
+
+/** A farmer or FPO asking for water for agriculture. */
+export const agriWaterSchema = z
+  .object({
+    applicant: z.enum(Object.keys(agriWaterApplicants) as [keyof typeof agriWaterApplicants], { error: "Choose farmer or FPO." }),
+    fpoName: optText(200),
+    contactName: required(120, "Enter your full name.", 2),
+    phone: z.string({ error: "Enter a mobile number we can call." }).pipe(phone),
+    email: optEmail,
+    address: required(400, "Enter the street and village or town where the water is needed.", 5),
+    district: required(80, "Enter the district.", 2),
+    state: required(80, "Enter the state.", 2),
+    pincode: z.string({ error: "Enter the PIN code." }).regex(/^\d{6}$/, "Enter the 6-digit PIN code."),
+    requirement: required(1000, "Tell us how much water you need, and what for.", 3),
+  })
+  .refine((v) => v.applicant !== "fpo" || !!v.fpoName, { path: ["fpoName"], error: "Enter the name of your FPO." });
 
 /** Employers, directors and Group 4S: who they are and how to reach them. */
 export const personSchema = z.object({

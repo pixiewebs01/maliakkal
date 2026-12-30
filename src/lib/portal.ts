@@ -44,6 +44,21 @@ export const productCategories = {
 } as const;
 export type ProductCategory = keyof typeof productCategories;
 
+/** Farm produce a supplier can offer, chosen in the detailed registration form. */
+export const produceTypes = {
+  vegetables: "All types of vegetables",
+  millets: "All types of millets",
+  pulses: "All types of pulses",
+  fruits: "All types of fruits",
+} as const;
+
+export const supportNeeds = { water: "Water", technology: "Technology" } as const;
+
+export const meetingModes = {
+  online: "Online: Zoom or Google Meet",
+  in_person: "In person: we invite your team",
+} as const;
+
 export const contactChannels = {
   phone: "Telephone",
   whatsapp: "WhatsApp",
@@ -201,6 +216,10 @@ export const churchNeeds = {
 } as const;
 export type ChurchNeed = keyof typeof churchNeeds;
 
+/** Who asks for water for agriculture. */
+export const agriWaterApplicants = { farmer: "Farmer", fpo: "FPO (Farmer Producer Organisation)" } as const;
+export type AgriWaterApplicant = keyof typeof agriWaterApplicants;
+
 /** Who registers on the employee, employer, director and Group 4S form. */
 export const personRoles = {
   employee: "Employee (Worker)",
@@ -213,7 +232,7 @@ export type PersonRole = keyof typeof personRoles;
 /** The letters in each registration number, for example MG-EMP-2026-00001. */
 export const personPrefixes = { employee: "EMP", employer: "INV", director: "DIR", group4s: "GRP" } as const satisfies Record<PersonRole, string>;
 
-/** Status of an Advisory Board, BPL family, church or people registration. */
+/** Status of an Advisory Board, BPL family, church, people or agricultural water registration. */
 export const requestStatuses: Record<string, { label: string; tone: Tone }> = {
   submitted: { label: "New", tone: "info" },
   under_review: { label: "Under review", tone: "info" },

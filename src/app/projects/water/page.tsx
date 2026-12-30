@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { ButtonLink } from "@/components/Button";
 import { ChurchRegister } from "@/components/ChurchRegister";
+import { OnlyThroughFpo } from "@/components/FpoNotices";
 import { waLink, waterGenerator } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -77,6 +78,17 @@ export default function WaterProjectPage() {
           Ask on WhatsApp
         </ButtonLink>
       </PageHero>
+
+      <section className="container-x pb-20 md:pb-28">
+        <OnlyThroughFpo />
+        <div className="mt-6 flex flex-col gap-5 rounded-[2rem] bg-water p-7 md:flex-row md:items-center md:justify-between md:p-9">
+          <div>
+            <h2 className="display text-3xl text-forest">Water for agriculture</h2>
+            <p className="mt-2 max-w-[60ch] text-lg text-forest">Farmers and FPO who need water for agriculture have their own form.</p>
+          </div>
+          <ButtonLink href="/registration-portal/agricultural-water" className="shrink-0">Ask for agricultural water</ButtonLink>
+        </div>
+      </section>
 
       <section id="technology" className="scroll-mt-28 bg-forest text-paper">
         <div className="container-x py-20 md:py-28">

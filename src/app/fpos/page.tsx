@@ -9,6 +9,7 @@ import { moreFaqs, sectors, site, waLink } from "@/lib/site";
 import { MAX_UPLOAD_MB, REPLY_DAYS, foodProducts, tenderTracks } from "@/lib/portal";
 import { KisanKiJawan } from "@/components/KisanKiJawan";
 import { TenderTracks } from "@/components/TenderTracks";
+import { FpoOffer, OnlyThroughFpo } from "@/components/FpoNotices";
 import { FpoSignUp } from "@/components/FpoSignUp";
 
 export const metadata: Metadata = {
@@ -60,6 +61,8 @@ export default function FposPage() {
         <ButtonLink href="#register" plain>For registering your Farmer Producer Organisation (FPO) click here</ButtonLink>
         <ButtonLink href="/tenders" variant="outline">See open tenders</ButtonLink>
       </PageHero>
+
+      <FpoOffer />
 
       <section className="container-x pb-16 md:pb-20">
         <h2 className="sr-only">How we buy from FPO (Farmer Producer Organisations)</h2>
@@ -114,6 +117,10 @@ export default function FposPage() {
             </ul>
           </div>
         </div>
+      </section>
+
+      <section className="container-x pb-20 md:pb-28">
+        <OnlyThroughFpo button={false} />
       </section>
 
       <KisanKiJawan />

@@ -3,8 +3,8 @@
 import { useActionState, useState, startTransition, type FormEvent, type ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 import { saveRegistration } from "@/lib/actions/portal";
-import { ChoiceGroup, FormMessage, SelectField, TextArea, TextField } from "@/components/forms";
-import { REPLY_DAYS, applicantTypes, contactChannels, productCategories, qualifications } from "@/lib/portal";
+import { ChoiceGroup, FieldError, FormMessage, SelectField, TextArea, TextField } from "@/components/forms";
+import { REPLY_DAYS, applicantTypes, contactChannels, meetingModes, produceTypes, productCategories, qualifications, supportNeeds } from "@/lib/portal";
 import type { FormValues } from "@/lib/profile-values";
 
 function Section({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
@@ -27,6 +27,7 @@ export function RegistrationForm({ initial }: { initial: FormValues }) {
   const e = state?.errors ?? {};
   const [type, setType] = useState(String(values.applicantType ?? ""));
   const [experience, setExperience] = useState(String(values.experience ?? ""));
+  const [meeting, setMeeting] = useState(String(values.meetingMode ?? "online"));
   const s = (k: string) => {
     const v = values[k];
     return typeof v === "string" ? v : undefined;
@@ -170,7 +171,32 @@ export function RegistrationForm({ initial }: { initial: FormValues }) {
           error={e.productCategories}
           className={full}
         />
-        <TextArea name="productDetails" label="Products you can supply" optional rows={3} defaultValue={s("productDetails")} error={e.productDetails} className={full} />
+        <ChoiceGroup
+          name="produceTypes"
+          type="checkbox"
+          label="Farm produce you supply"
+          optional
+          hint="Choose all that apply, then write the product names below."
+          options={Object.entries(produceTypes)}
+          defaultValue={a("produceTypes")}
+          error={e.produceTypes}
+          className={full}
+        />
+        <TextArea name="productDetails" label="Product names" hint="The names of the products you can supply." optional rows={3} defaultValue={s("productDetails")} error={e.productDetails} className={full} />
+        <p className={`${full} rounded-2xl bg-lime/35 px-5 py-4 text-forest`}>
+          <strong>Compulsory before delivery:</strong> all farm produce must be <strong>dehydrated</strong> and must go through an <strong>ozone wash</strong>.
+        </p>
+        <ChoiceGroup
+          name="supportNeeds"
+          type="checkbox"
+          label="Do you need water or technology from us?"
+          optional
+          hint="Tell us here and we will provide it."
+          options={Object.entries(supportNeeds)}
+          defaultValue={a("supportNeeds")}
+          error={e.supportNeeds}
+          className={full}
+        />
         <ChoiceGroup
           name="canFurnishEmdBg"
           label="Can you furnish an EMD or a bank guarantee (BG) when a tender asks for one?"
@@ -193,6 +219,41 @@ export function RegistrationForm({ initial }: { initial: FormValues }) {
           error={e.acceptsInlandLc}
           className={full}
         />
+      </Section>
+
+      <Section id="meeting" title="Meeting us" intro="We meet online, on Zoom or Google Meet. If you would rather meet in person, you can invite our team.">
+        <ChoiceGroup
+          name="meetingMode"
+          label="How would you like to meet?"
+          options={Object.entries(meetingModes)}
+          defaultValue={s("meetingMode")}
+          onChange={(v) => setMeeting(v)}
+          error={e.meetingMode}
+          className={full}
+        />
+        {meeting === "in_person" ? (
+          <div className={`${full} rounded-2xl border border-line bg-paper p-5`}>
+            <h3 className="font-semibold text-forest">Inviting our team</h3>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-stone">
+              <li>We charge no consultation or visiting fee.</li>
+              <li>You arrange a hotel room in your city, 3-star or better.</li>
+              <li>You pay 100% of the expenses: TA/DA, accommodation, food, local transport and normal daily expenses.</li>
+              <li>Once you confirm this in writing on this form, our scientists and technical team will visit you.</li>
+            </ul>
+            <label className="mt-4 flex items-start gap-3">
+              <input
+                type="checkbox"
+                name="inviteAccepted"
+                defaultChecked={s("inviteAccepted") === "on"}
+                aria-invalid={e.inviteAccepted ? true : undefined}
+                aria-describedby={e.inviteAccepted ? "err-inviteAccepted" : undefined}
+                className="mt-1 h-5 w-5 shrink-0 accent-forest"
+              />
+              <span className="text-forest">We invite your team, and we confirm that we will pay all of these expenses.</span>
+            </label>
+            <FieldError id="err-inviteAccepted" msg={e.inviteAccepted} />
+          </div>
+        ) : null}
       </Section>
 
       <section id="water-from-air" className="scroll-mt-28 rounded-[1.5rem] bg-forest p-6 text-paper md:p-8">

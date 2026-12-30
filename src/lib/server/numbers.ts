@@ -5,7 +5,7 @@ import { counters } from "@/db/schema";
 import type { personPrefixes } from "@/lib/portal";
 
 /** Next number in a yearly series, for example MG-REG-2026-00007. Safe under concurrency. */
-export async function nextNumber(prefix: "REG" | "BID" | "TND" | "ADV" | "BPL" | "CHR" | "CMP" | (typeof personPrefixes)[keyof typeof personPrefixes]) {
+export async function nextNumber(prefix: "REG" | "BID" | "TND" | "ADV" | "BPL" | "CHR" | "AGW" | "CMP" | (typeof personPrefixes)[keyof typeof personPrefixes]) {
   // The year in India, so numbers made just after midnight on 1 January use the new year.
   const year = Number(new Intl.DateTimeFormat("en-IN", { year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date()));
   const key = `${prefix}-${year}`;
